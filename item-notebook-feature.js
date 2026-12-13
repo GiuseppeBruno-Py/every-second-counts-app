@@ -151,7 +151,7 @@
           </form>
           <div class="nb-toolbar-actions">
             ${total > 0 ? `<button type="button" class="secondary-btn" data-nb-generate-volumes>Gerar grade 1–${total}</button>` : ''}
-            <button type="button" class="quiet-btn" data-nb-export-manga-note>${iconSvg('note')}Exportar resenha para o Atlas</button>
+            <button type="button" class="quiet-btn" data-nb-export-manga-note>${iconSvg('export')}Baixar resenha (.md)</button>
           </div>
         </div>
 
@@ -191,11 +191,10 @@
         <div class="nb-toolbar">
           <div class="nb-section-copy">
             <strong>Grifos, citações e notas</strong>
-            <span>Capture trechos com página ou volume, leve para o Atlas ou exporte direto para o Anki (.tsv).</span>
+            <span>Capture trechos com página ou volume e exporte direto para o Anki (.tsv).</span>
           </div>
           <div class="nb-toolbar-actions">
-            ${highlights.length ? `<button type="button" class="quiet-btn" data-nb-export-hl-anki>${iconSvg('export')}Exportar p/ Anki</button>` : ''}
-            <button type="button" class="secondary-btn" data-nb-open-atlas-note>${iconSvg('note')}${linkedNote ? 'Abrir nota no Atlas' : 'Criar nota no Atlas'}</button>
+            ${highlights.length ? `<button type="button" class="secondary-btn" data-nb-export-hl-anki>${iconSvg('export')}Exportar p/ Anki (.tsv)</button>` : ''}
           </div>
         </div>
 
@@ -238,7 +237,6 @@
                   </div>
                   <div class="nb-hl-actions">
                     <button type="button" class="quiet-btn" data-nb-hl-anki="${esc(hl.id)}">→ Anki</button>
-                    <button type="button" class="quiet-btn" data-nb-hl-append="${esc(hl.id)}">→ Nota</button>
                     <button type="button" class="nb-icon-quiet" data-nb-hl-delete="${esc(hl.id)}" aria-label="Excluir grifo">${iconSvg('x')}</button>
                   </div>
                 </div>
@@ -263,7 +261,7 @@
       <div class="nb-section">
         <div class="nb-manga-kpis">
           <div class="nb-kpi"><span>Progresso</span><strong>${metric.progress}%</strong><small>${esc(metricDescription(item, nbState.domain))}</small></div>
-          <div class="nb-kpi"><span>Tempo focado</span><strong>${formatDurationShort(totalMs)}</strong><small>${sessions.length} sessão${sessions.length === 1 ? '' : 'ões'} concluída${sessions.length === 1 ? '' : 's'}</small></div>
+          <div class="nb-kpi"><span>Tempo focado</span><strong>${formatDurationShort(totalMs)}</strong><small>${sessions.length} ${sessions.length === 1 ? 'sessão concluída' : 'sessões concluídas'}</small></div>
           <div class="nb-kpi"><span>Evidências</span><strong>${evidences.length}</strong><small>${item.note ? esc(item.note) : 'Defina a próxima evidência ao editar'}</small></div>
         </div>
 
@@ -305,7 +303,7 @@
         <div class="nb-toolbar">
           <div class="nb-section-copy">
             <strong>Síntese estruturada</strong>
-            <span>Separe o que a obra propõe, sua estrutura e sua avaliação crítica — sincronizada com Resultados.</span>
+            <span>Separe o que a obra propõe, sua estrutura e sua avaliação crítica.</span>
           </div>
           <span class="nb-chip">${syn.status === 'completed' ? 'Concluída' : 'Rascunho'}</span>
         </div>
@@ -320,7 +318,7 @@
             <label class="nb-syn-wide">Perguntas abertas<textarea id="nbSynQuestions" rows="2" placeholder="O que ficou em aberto para investigar?">${esc(syn.openQuestions || '')}</textarea></label>
           </div>
           <div class="nb-syn-actions">
-            <button type="button" class="quiet-btn" data-nb-syn-note>${iconSvg('note')}Gerar nota Markdown</button>
+            <button type="button" class="quiet-btn" data-nb-syn-note>${iconSvg('export')}Baixar síntese (.md)</button>
             <button type="submit" class="secondary-btn">Salvar rascunho</button>
             <button type="button" class="primary-btn" data-nb-syn-complete>${iconSvg('check')}Concluir síntese</button>
           </div>
@@ -464,17 +462,27 @@
     return state.data.bookSyntheses.find(s => s.bookId === item.id);
   }
 
+  function downloadMarkdownFile(filename, content) {
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function exportSynthesisNote(item) {
     const syn = saveNotebookSynthesis(item, false);
     if (!syn) return;
-    const note = ensureLinkedNote('reading', item.id);
     const md = typeof outcomesMarkdown === 'function'
       ? outcomesMarkdown(item, syn)
       : `# Síntese — ${item.title}\n\n## Problema central\n${syn.centralProblem}\n\n## Tese\n${syn.thesis}\n\n## Avaliação\n${syn.evaluation}\n`;
-    note.content = md;
-    note.updated = new Date().toISOString().slice(0, 10);
-    saveData('Síntese sincronizada na nota do Atlas');
-    renderNotebook();
+    const slug = String(item.title || 'sintese').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+    downloadMarkdownFile(`sintese-${slug || 'livro'}.md`, md);
+    showToast('Síntese baixada em Markdown (.md)');
   }
 
   function install() {
@@ -622,13 +630,10 @@
       }
 
       if (event.target.closest('[data-nb-export-manga-note]')) {
-        const note = ensureLinkedNote('reading', item.id);
-        note.content = model.mangaReviewMarkdown(item);
-        note.tags = [...new Set([...(note.tags || []), 'mangá', 'avaliações'])];
-        note.updated = new Date().toISOString().slice(0, 10);
-        saveData('Resenha dos volumes salva na nota do Atlas');
-        dialog.close();
-        openNote(note.id);
+        const md = model.mangaReviewMarkdown(item);
+        const slug = String(item.title || 'manga').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+        downloadMarkdownFile(`resenha-${slug || 'manga'}.md`, md);
+        showToast('Resenha dos volumes baixada (.md)');
         return;
       }
 

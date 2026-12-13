@@ -138,13 +138,10 @@ function todayExecutePrimary({ trigger = null } = {}) {
 
 function todayPendingDecisions() {
   const decisions = [];
-  const journal = todayJournal();
-  const entries = typeof journalModel === 'object' ? journalModel.entriesForDate(state.data, todayDateKey()) : [];
-  const openTasks = entries.filter(item => item.entryType === 'task' && ['open', 'scheduled', 'delegated'].includes(item.taskStatus));
-  if (openTasks.length) decisions.push({ type: 'journal', label: `${openTasks.length} ${openTasks.length === 1 ? 'pendência do Journal' : 'pendências do Journal'}` });
   const review = Array.isArray(state.data.weeklyReviews) && typeof weeklyRange === 'function' ? state.data.weeklyReviews.find(item => item.weekStart === weeklyRange(0).key) : null;
   if (!review) decisions.push({ type: 'weekly', label: 'Revisão semanal pendente' });
-  if (!journal?.closedAt) decisions.push({ type: 'close-day', label: 'Dia ainda não encerrado' });
+  const openErrors = Array.isArray(state.data.errorNotebook) ? state.data.errorNotebook.filter(item => item && item.status !== 'resolved').length : 0;
+  if (openErrors) decisions.push({ type: 'weakness', label: `${openErrors} ${openErrors === 1 ? 'erro aberto para corrigir' : 'erros abertos para corrigir'}` });
   return decisions;
 }
 
@@ -155,7 +152,7 @@ function todayInstallUi() {
   }
   if (!document.getElementById('todayView')) {
     document.querySelector('.content')?.insertAdjacentHTML('afterbegin', `
-      <section class="view" id="todayView"><div class="today-shell"><header class="today-heading"><div><div class="eyebrow" id="todayDateHeading"></div><h2>Hoje</h2></div><div class="today-score"><strong id="todayScore">0/0</strong><span>ações concluídas hoje</span></div></header><section class="today-hero"><div><div class="eyebrow">Direção de hoje</div><h3>Sua intenção</h3><p class="today-intention" id="todayIntention"></p></div><button type="button" class="quiet-btn" data-journal-intention-edit>Editar intenção</button></section><section class="today-primary" id="todayPrimaryAction" tabindex="-1" aria-live="polite"><div class="today-primary-card today-session" id="todayActiveSession" hidden></div><div class="today-primary-card" id="todayPrimaryContent"></div></section><section class="today-panel" id="todayRemainingPlan"><div class="today-panel-head"><div><div class="eyebrow">Plano do dia</div><h3>Próximas ações</h3><p>A ação principal aparece acima; o restante do plano mantém sua ordem.</p></div><button class="primary-btn" type="button" data-today-custom>${icon('plus')}Nova ação</button></div><div class="today-list" id="todayList"></div></section><div id="todaySecondaryContext"><div class="today-grid"><section class="today-panel"><div class="today-panel-head"><div><div class="eyebrow">Direção</div><h3>Foco da semana</h3><p>Resultados que orientam as escolhas de hoje.</p></div></div><div class="today-direction-list" id="todayDirections"></div></section></div><div class="today-grid"><section class="today-panel"><div class="today-panel-head"><div><div class="eyebrow">Fila inteligente</div><h3>Sugestões para hoje</h3><p>Prioriza o foco semanal e as frentes ativas.</p></div></div><div class="today-candidates" id="todayCandidates"></div></section><section class="today-panel"><div class="today-panel-head"><div><div class="eyebrow">Decisões</div><h3>O que exige atenção</h3><p>Somente pendências que pedem uma escolha.</p></div></div><div class="today-decision-list" id="todayDecisions"></div><details class="today-progress"><summary>Progresso essencial das frentes</summary><div class="today-progress-grid" id="todayProgress"></div></details></section></div></div></div></section>
+      <section class="view" id="todayView"><div class="today-shell"><header class="today-heading"><div><div class="eyebrow" id="todayDateHeading"></div><h2>Hoje</h2></div><div class="today-score"><strong id="todayScore">0/0</strong><span>ações concluídas hoje</span></div></header><section class="today-hero"><div><div class="eyebrow">Direção de hoje</div><h3>Sua intenção</h3><p class="today-intention" id="todayIntention"></p><form class="today-intention-form" id="todayIntentionInlineForm" hidden><input id="todayIntentionInput" maxlength="240" placeholder="Qual é a direção principal de hoje?"><div class="today-intention-actions"><button type="submit" class="primary-btn">Salvar</button><button type="button" class="quiet-btn" data-today-intention-cancel>Cancelar</button></div></form></div><button type="button" class="quiet-btn" data-today-intention-edit>Editar intenção</button></section><section class="today-primary" id="todayPrimaryAction" tabindex="-1" aria-live="polite"><div class="today-primary-card today-session" id="todayActiveSession" hidden></div><div class="today-primary-card" id="todayPrimaryContent"></div></section><section class="today-panel" id="todayRemainingPlan"><div class="today-panel-head"><div><div class="eyebrow">Plano do dia</div><h3>Próximas ações</h3><p>A ação principal aparece acima; o restante do plano mantém sua ordem.</p></div><button class="primary-btn" type="button" data-today-custom>${icon('plus')}Nova ação</button></div><div class="today-list" id="todayList"></div></section><div id="todaySecondaryContext"><div class="today-grid"><section class="today-panel"><div class="today-panel-head"><div><div class="eyebrow">Direção</div><h3>Foco da semana</h3><p>Resultados que orientam as escolhas de hoje.</p></div></div><div class="today-direction-list" id="todayDirections"></div></section></div><div class="today-grid"><section class="today-panel"><div class="today-panel-head"><div><div class="eyebrow">Fila inteligente</div><h3>Sugestões para hoje</h3><p>Prioriza o foco semanal e as frentes ativas.</p></div></div><div class="today-candidates" id="todayCandidates"></div></section><section class="today-panel"><div class="today-panel-head"><div><div class="eyebrow">Decisões</div><h3>O que exige atenção</h3><p>Somente pendências que pedem uma escolha.</p></div></div><div class="today-decision-list" id="todayDecisions"></div><details class="today-progress"><summary>Progresso essencial das frentes</summary><div class="today-progress-grid" id="todayProgress"></div></details></section></div></div></div></section>
     `);
   }
   const hero = document.querySelector('#todayView .today-hero');
@@ -278,7 +275,7 @@ function renderToday() {
   document.getElementById('todayScore').textContent = `${completed}/${plan.items.length}`;
   document.getElementById('todayBadge').textContent = Math.max(0, plan.items.length - completed) || '';
   const intention = document.getElementById('journalTodayIntention');
-  intention.textContent = journal?.intention || 'Defina uma intenção no Journal para orientar as decisões deste dia.';
+  intention.textContent = journal?.intention || 'Defina uma intenção curta para orientar suas escolhas de hoje.';
   intention.classList.toggle('is-empty', !journal?.intention);
 
   const primary = todayPrimaryState(plan);
@@ -503,8 +500,33 @@ document.addEventListener('click', event => {
   else if (resume) CompassoFeatures.execute('session.resume',{trigger:resume});
   const decision = event.target.closest('[data-today-decision]');
   if (decision?.dataset.todayDecision === 'weekly') CompassoFeatures.execute('weekly.openDecision',{trigger:decision});
-  if (decision?.dataset.todayDecision === 'journal' || decision?.dataset.todayDecision === 'close-day') {
-    switchView('journal');
-    if (decision.dataset.todayDecision === 'close-day') requestAnimationFrame(() => document.querySelector('[data-journal-close-day]')?.focus());
+  if (decision?.dataset.todayDecision === 'weakness') {
+    if (globalThis.CompassoInformationArchitecture?.open) globalThis.CompassoInformationArchitecture.open('weakness');
+    else switchView('weakness');
   }
+  if (event.target.closest('[data-today-intention-edit]')) {
+    const form = document.getElementById('todayIntentionInlineForm');
+    const input = document.getElementById('todayIntentionInput');
+    if (form && input) {
+      form.hidden = false;
+      input.value = todayJournal()?.intention || '';
+      input.focus();
+    }
+  }
+  if (event.target.closest('[data-today-intention-cancel]')) {
+    const form = document.getElementById('todayIntentionInlineForm');
+    if (form) form.hidden = true;
+  }
+});
+document.addEventListener('submit', event => {
+  if (event.target.id !== 'todayIntentionInlineForm') return;
+  event.preventDefault();
+  const input = document.getElementById('todayIntentionInput');
+  const value = input?.value.trim().slice(0, 240) || '';
+  state.data.dailyJournals = state.data.dailyJournals && typeof state.data.dailyJournals === 'object' ? state.data.dailyJournals : {};
+  const key = todayDateKey();
+  const existing = state.data.dailyJournals[key] || { date: key, intention: '', entryIds: [] };
+  state.data.dailyJournals[key] = { ...existing, intention: value, updatedAt: new Date().toISOString() };
+  event.target.hidden = true;
+  saveData(value ? 'Intenção de hoje salva' : 'Intenção de hoje limpa');
 });

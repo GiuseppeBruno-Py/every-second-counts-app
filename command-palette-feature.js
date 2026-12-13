@@ -28,36 +28,27 @@
 
     // Ações rápidas
     push({ id: 'act:focus', group: 'Ações rápidas', title: 'Iniciar foco', subtitle: 'Executar a próxima ação planejada em Hoje', icon: 'play', keywords: 'executar sessao timer deep work', run: () => runtime.execute('today.executePrimary', {}) });
-    push({ id: 'act:capture', group: 'Ações rápidas', title: 'Capturar ideia ou grifo', subtitle: 'Salvar direto na Caixa de entrada do Atlas', icon: 'capture', keywords: 'registrar nota rapida inbox', run: () => document.getElementById('captureGlobalBtn')?.click() });
     push({ id: 'act:today-action', group: 'Ações rápidas', title: 'Nova ação em Hoje', subtitle: 'Adicionar tarefa ao plano do dia', icon: 'plus', keywords: 'tarefa plano hoje', run: () => { openRoute('today'); queueMicrotask(() => document.querySelector('[data-today-custom]')?.click()); } });
     push({ id: 'act:new-reading', group: 'Ações rápidas', title: 'Nova leitura', subtitle: 'Cadastrar livro físico ou Kindle', icon: 'book', keywords: 'livro kindle adicionar', run: () => typeof openDialog === 'function' && openDialog('reading') });
     push({ id: 'act:new-manga', group: 'Ações rápidas', title: 'Novo mangá (por volumes)', subtitle: 'Cadastrar série para avaliar volume por volume', icon: 'book', keywords: 'manga quadrinho volume anime', run: () => { if (typeof openDialog === 'function') { openDialog('reading'); const sel = document.getElementById('readingFormat'); if (sel) { sel.value = 'manga'; sel.dispatchEvent(new Event('change')); } } } });
-    push({ id: 'act:new-study', group: 'Ações rápidas', title: 'Novo estudo', subtitle: 'Cadastrar curso, trilha ou prática', icon: 'study', keywords: 'curso trilha adicionar', run: () => typeof openDialog === 'function' && openDialog('study') });
+    push({ id: 'act:new-study', group: 'Ações rápidas', title: 'Novo estudo', subtitle: 'Cadastrar curso, trilha ou edital', icon: 'study', keywords: 'curso trilha edital adicionar', run: () => typeof openDialog === 'function' && openDialog('study') });
     push({ id: 'act:new-goal', group: 'Ações rápidas', title: 'Nova meta', subtitle: 'Cadastrar objetivo conectado à execução', icon: 'target', keywords: 'objetivo adicionar', run: () => typeof openDialog === 'function' && openDialog('goal') });
-    push({ id: 'act:new-note', group: 'Ações rápidas', title: 'Nova nota no Atlas', subtitle: 'Criar nota Markdown', icon: 'note', keywords: 'markdown escrever atlas', run: () => { openRoute('notes'); queueMicrotask(() => document.getElementById('newNoteBtn')?.click()); } });
     push({ id: 'act:export-errors-anki', group: 'Ações rápidas', title: 'Exportar erros abertos → Anki (.tsv)', subtitle: 'Gerar arquivo TSV pronto para importar no Anki', icon: 'export', keywords: 'anki tsv erros flashcards exportar', run: () => document.querySelector('[data-ar-export-errors]')?.click() || openRoute('dailyreview') });
     push({ id: 'act:energy', group: 'Ações rápidas', title: 'Mapa de energia', subtitle: 'Consultar padrões de energia por horário', icon: 'pulse', keywords: 'check-in energia mapa', run: () => document.getElementById('energyMapBtn')?.click() });
     push({ id: 'act:theme', group: 'Ações rápidas', title: 'Alternar tema claro / escuro', subtitle: 'Trocar aparência imediatamente', icon: 'compasso-today', keywords: 'dark light modo escuro claro', run: () => document.getElementById('themeToggle')?.click() });
 
-    // Navegação (5 áreas + subvisões)
+    // Navegação (3 áreas + subvisões)
     const navRoutes = [
-      ['today', 'Hoje', 'Plano diário, foco principal e decisões', 'compasso-today', 'inicio dia'],
-      ['fronts', 'Frentes', 'Capacidades, Leituras, Estudos e Metas', 'compasso-fronts', 'biblioteca'],
-      ['capabilities', 'Capacidades', 'O que você quer conseguir fazer e próxima tentativa', 'compass', 'habilidades'],
-      ['reading', 'Leituras', 'Livros físicos e digitais em andamento', 'book', 'livros kindle biblioteca'],
-      ['study', 'Estudos', 'Cursos, trilhas e carga horária', 'study', 'cursos materias'],
+      ['today', 'Hoje', 'Plano diário, hábitos, energia e foco principal', 'compasso-today', 'inicio dia habitos'],
+      ['fronts', 'Frentes', 'Leituras & Mangás, Estudos e Metas', 'compasso-fronts', 'biblioteca'],
+      ['reading', 'Leituras & Mangás', 'Livros físicos, Kindle e mangás por volume', 'book', 'livros kindle manga biblioteca'],
+      ['study', 'Estudos', 'Cursos, certificações, edital por tópicos e carga horária', 'study', 'cursos materias edital prova'],
       ['goal', 'Metas', 'Objetivos e progresso conectado', 'target', 'objetivos'],
-      ['atlas', 'Atlas', 'Notas, caixa de entrada, grafo e busca contextual', 'link', 'segundo cerebro conhecimento'],
-      ['notes', 'Notas e Caixa de entrada', 'Editor Markdown e processamento de capturas', 'note', 'inbox capturas markdown'],
-      ['dictionary', 'Relações e grafo', 'Grafo interativo e conexões entre ideias', 'link', 'grafo mapa mental wikilinks'],
-      ['context', 'Busca contextual', 'Consultar seu acervo local e explicações', 'brain', 'rag feynman ia'],
-      ['journal', 'Journal', 'Diário, mês, futuro e coleções', 'compasso-journal', 'diario bullet'],
-      ['review', 'Revisão', 'Revisão semanal, resultados, recall e erros', 'compasso-review', 'revisar'],
-      ['weekly', 'Revisão semanal', 'Fechar a semana com evidências e prioridades', 'calendar', 'semana planejamento'],
+      ['review', 'Revisão', 'Revisão semanal, grifos, erros e ritmo', 'compasso-review', 'revisar'],
+      ['weekly', 'Revisão semanal', 'Fechar a semana em 3 passos com evidências e prioridades', 'calendar', 'semana planejamento'],
       ['dailyreview', 'Grifos & Feynman', 'Revisão diária de grifos, explicação ativa e ponte Anki', 'book', 'grifos feynman anki revisao'],
       ['weakness', 'Caderno de erros', 'Assuntos fracos e correções acionáveis', 'target', 'erros falhas'],
-      ['outcomes', 'Resultados e síntese de livros', 'Planejado vs. realizado e sínteses', 'target', 'sintese livros'],
-      ['analytics', 'Consistência e histórico', 'Ritmo, tendências e sessões registradas', 'spark', 'estatisticas historico']
+      ['analytics', 'Ritmo & Histórico', 'Hábitos de 7 dias, Energia × Foco e histórico de sessões', 'spark', 'estatisticas historico habitos energia']
     ];
     navRoutes.forEach(([route, title, subtitle, iconName, keywords]) => {
       push({ id: `nav:${route}`, group: 'Ir para', title, subtitle, icon: iconName, keywords, run: () => openRoute(route) });
@@ -85,21 +76,6 @@
               if (root.CompassoItemNotebook?.open) root.CompassoItemNotebook.open(domain, item.id);
             }
           });
-        });
-      });
-
-      (data.notes || []).slice(0, 40).forEach(note => {
-        push({
-          id: `note:${note.id}`,
-          group: 'Notas no Atlas',
-          title: note.title || 'Nota sem título',
-          subtitle: (note.tags || []).length ? note.tags.map(t => `#${t}`).join(' ') : 'Abrir no editor Markdown',
-          icon: 'note',
-          keywords: `${(note.tags || []).join(' ')} ${(note.content || '').slice(0, 140)}`,
-          run: () => {
-            if (typeof openNote === 'function') openNote(note.id);
-            else openRoute('notes');
-          }
         });
       });
     }

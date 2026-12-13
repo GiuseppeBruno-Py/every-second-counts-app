@@ -4,8 +4,7 @@
   const MODE_KEY='compasso.ux.mode.v1';
   const hubs={
     fronts:{title:'Frentes',kicker:'Direção e execução',lead:'Organize aquilo que está lendo, estudando e construindo.'},
-    atlas:{title:'Atlas',kicker:'Conhecimento conectado',lead:'Notas Markdown, caixa de entrada, grafo de conexões e consulta local.'},
-    review:{title:'Revisão',kicker:'Evidências e decisões',lead:'Feche ciclos, identifique padrões e escolha o próximo ajuste.'}
+    review:{title:'Revisão',kicker:'Evidências e decisões',lead:'Feche ciclos, acompanhe hábitos e energia, e escolha o próximo ajuste.'}
   };
   const state={area:'today',view:'today',started:false,suppressHistory:false,opening:false};
   const icon=name=>`<svg aria-hidden="true"><use href="#i-${name}"></use></svg>`;
@@ -19,7 +18,7 @@
       if(!document.getElementById(`${id}View`)){
         const extraAction=id==='fronts'
           ?'<button type="button" class="ia-new-item" data-ia-command="new">+ Nova frente</button>'
-          :(id==='atlas'?'<button type="button" class="ia-new-item" data-ia-command="new-note">+ Nova nota</button>':'');
+          :'';
         content.insertAdjacentHTML('beforeend',`<section class="view ia-hub" id="${id}View"><div class="ia-shell"><header class="ia-hero"><div class="eyebrow">${meta.kicker}</div><h2>${meta.title}</h2><p>${meta.lead}</p></header><div class="ia-grid" data-ia-grid="${id}"></div>${extraAction}</div></section>`);
       }
     }
@@ -31,7 +30,7 @@
   function setActive(view){
     const area=model.areaFor(view);state.area=area;state.view=view;
     document.querySelectorAll('[data-ia-area]').forEach(button=>{const active=button.dataset.iaArea===area;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});
-    const vault=document.querySelector('.vault-explorer');if(vault){const visible=view==='notes';vault.hidden=!visible;vault.style.display=visible?'':'none'}
+    const vault=document.querySelector('.vault-explorer');if(vault){vault.hidden=true;vault.style.display='none'}
   }
   function updateUrl(view,replace=false){
     if(state.suppressHistory)return;const url=new URL(location.href);url.searchParams.set('view',view);history[replace?'replaceState':'pushState']({compassoView:view},'',url);
@@ -64,7 +63,7 @@
       if(legacyBadges.length){const compatibility=document.createElement('span');compatibility.className='ia-legacy-badges';compatibility.hidden=true;legacyBadges.forEach(badge=>compatibility.appendChild(badge));nav.appendChild(compatibility)}
     }
     ensureHubs();Object.keys(hubs).forEach(renderHub);
-    const register=document.getElementById('captureGlobalBtn');if(register){register.setAttribute('aria-label','Registrar');const label=register.querySelector('span');if(label)label.textContent='Registrar'}
+    const register=document.getElementById('captureGlobalBtn');if(register){register.hidden=true;register.style.display='none'}
     const quick=document.getElementById('quickAdd');if(quick&&!document.getElementById('iaExecuteBtn'))quick.insertAdjacentHTML('beforebegin',`<button type="button" class="secondary-btn ia-execute-global" id="iaExecuteBtn" aria-label="Executar">${icon('play')}<span>Executar</span></button>`);
     runtime.route('information.open',open);runtime.command('information.open',payload=>open(typeof payload==='string'?payload:payload?.route));
     runtime.on('view:changed',payload=>{if(!payload?.view)return;setActive(payload.view);if(state.started&&!state.opening)updateUrl(payload.view,true)});
