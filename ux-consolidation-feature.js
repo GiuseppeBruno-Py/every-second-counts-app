@@ -16,7 +16,11 @@ function uxInstall() {
 function uxApplyMode() {
   document
     .querySelectorAll("[data-ux-mode]")
-    .forEach((b) => b.classList.toggle("active", b.dataset.uxMode === uxMode));
+    .forEach((b) => {
+      const active = b.dataset.uxMode === uxMode;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
   document.querySelectorAll(".sidebar .nav-item").forEach((b) => {
     const level = b.dataset.uxLevel || "essential";
     b.classList.toggle("ux-nav-hidden", !uxModel.visible(level, uxMode));
@@ -96,7 +100,7 @@ function uxOpenExecution(domain, itemId) {
   const minimum = item.minimumVersion;
   const contingencies = (item.contingencies || []).filter((x) => x.enabled);
   const rituals = (state.data.ritualTemplates || []).filter((x) => !x.archived);
-  uxExecutionBody.innerHTML = `<label class="ux-empty"><strong>Ritual desta execução</strong><select id="uxExecutionRitual"><option value="">Sem ritual</option>${rituals.map((r) => `<option value="${r.id}" ${r.id === uxRuntime.ritualChoice.ritualId ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}</select><span>Aplicado apenas a esta sessão; não altera a ação silenciosamente.</span></label>${canSession ? `<button type="button" class="ux-execution-option ux-ideal" data-ux-run="ideal"><span class="mark">▶</span><span><strong>Sessão rápida</strong><span>Cronômetro e progresso, seguindo o plano original.</span></span></button>` : ""}${minimum && canSession ? `<button type="button" class="ux-execution-option ux-minimum" data-ux-run="minimum"><span class="mark">M</span><span><strong>Versão mínima</strong><span>${escapeHtml(minimum.description || "Executar o menor passo útil")}${minimum.estimatedMinutes ? ` · ${minimum.estimatedMinutes} min` : ""}.</span></span></button>` : ""}${contingencies.map((c) => `<button type="button" class="ux-execution-option ux-planb" data-ux-run="contingency:${c.id}"><span class="mark">B</span><span><strong>Contingência aplicável</strong><span>Se ${escapeHtml(c.condition)}, então ${escapeHtml(c.response)}.</span></span></button>`).join("")}<button type="button" class="ux-execution-option ux-deep" data-ux-run="deep"><span class="mark">D</span><span><strong>Deep Work</strong><span>Tela focada, objetivo, ritual, distrações e encerramento.</span></span></button>`;
+  uxExecutionBody.innerHTML = `<label class="ux-empty"><strong>Ritual desta execução</strong><select id="uxExecutionRitual"><option value="">Sem ritual</option>${rituals.map((r) => `<option value="${r.id}" ${r.id === uxRuntime.ritualChoice.ritualId ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}</select><span>Aplicado apenas a esta sessão; não altera a ação silenciosamente.</span></label>${canSession ? `<button type="button" class="ux-execution-option ux-ideal" data-ux-run="quick-direct"><span class="mark">▶</span><span><strong>Iniciar foco agora</strong><span>Começa o cronômetro em 1 clique e atualiza o progresso ao encerrar.</span></span></button><button type="button" class="ux-execution-option ux-minimum" data-ux-run="start-small"><span class="mark">5m</span><span><strong>Começar pequeno (5 min)</strong><span>Bloco curto sem pressão para quebrar a inércia inicial.</span></span></button>` : ""}${minimum && canSession ? `<button type="button" class="ux-execution-option ux-minimum" data-ux-run="minimum"><span class="mark">M</span><span><strong>Versão mínima</strong><span>${escapeHtml(minimum.description || "Executar o menor passo útil")}${minimum.estimatedMinutes ? ` · ${minimum.estimatedMinutes} min` : ""}.</span></span></button>` : ""}${contingencies.map((c) => `<button type="button" class="ux-execution-option ux-planb" data-ux-run="contingency:${c.id}"><span class="mark">B</span><span><strong>Contingência aplicável</strong><span>Se ${escapeHtml(c.condition)}, então ${escapeHtml(c.response)}.</span></span></button>`).join("")}<button type="button" class="ux-execution-option ux-deep" data-ux-run="deep"><span class="mark">D</span><span><strong>Deep Work</strong><span>Tela focada, distrações, encerramento e atualização de progresso.</span></span></button>${canSession ? `<button type="button" class="quiet-btn" data-ux-run="ideal">Ajustar intenção e detalhes antes de começar →</button>` : ""}`;
   const ritualSelect = document.getElementById("uxExecutionRitual");
   ritualSelect.onchange = () => {
     uxRuntime.ritualChoice = ritualSelect.value ? { ritualId: ritualSelect.value, provenance: "explicit" } : { ritualId: "", provenance: "none" };
@@ -126,6 +130,13 @@ function uxRun(value, trigger) {
   }
   if (!["reading", "study"].includes(s.domain))
     return showToast("Use Deep Work para esta ação");
+  if (value === "quick-direct" || value === "start-small") {
+    const startOpts = { ritualSelection: ritualChoice, ...(value === "start-small" ? { startSmall: true, plannedMinutes: 5 } : {}) };
+    if (CompassoFeatures?.execute) {
+      CompassoFeatures.execute("session.startDefault", { domain: s.domain, itemId: s.itemId, options: startOpts, trigger });
+      return;
+    }
+  }
   if (typeof openSessionStartCore === "function") openSessionStartCore(s.domain, s.itemId, { ritualSelection: ritualChoice });
   else openSessionStart(s.domain, s.itemId, { ritualSelection: ritualChoice });
   requestAnimationFrame(() => {

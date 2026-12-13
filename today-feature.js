@@ -128,6 +128,11 @@ function todayExecutePrimary({ trigger = null } = {}) {
     if (!options) return todayOpenPrimary();
     return CompassoFeatures.execute('session.startDefault',{domain:'learningOutcome',itemId:primary.resolved.outcome.id,options,trigger});
   }
+  if (primary.kind === 'empty') {
+    todayOpenPrimary();
+    if (typeof showToast === 'function') showToast('Planeje uma ação em Hoje para iniciar o foco.');
+    return null;
+  }
   return todayOpenPrimary();
 }
 

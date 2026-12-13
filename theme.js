@@ -14,7 +14,7 @@
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#131c18' : '#f6f7f4';
+    if (meta) meta.content = theme === 'dark' ? '#121212' : '#f7f7f5';
     const toggle = document.getElementById('themeToggle');
     if (toggle) {
       const label = theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro';

@@ -136,14 +136,14 @@ function installContextRagStyles() {
 }
 
 function installContextRagUi() {
-  labels.context = { title: 'IA contextual', kicker: 'Recuperacao local com fontes' };
+  labels.context = { title: 'Busca contextual', kicker: 'Consulta local ao seu acervo' };
   if (!document.querySelector('[data-view="context"]')) {
     const anchor = document.querySelector('[data-view="recall"]') || document.querySelector('[data-view="notes"]');
-    anchor?.insertAdjacentHTML('beforebegin', `<button class="nav-item" data-view="context">${icon('brain')}<span>IA contextual</span></button>`);
+    anchor?.insertAdjacentHTML('beforebegin', `<button class="nav-item" data-view="context">${icon('brain')}<span>Busca contextual</span></button>`);
   }
   if (!document.getElementById('contextView')) document.querySelector('.content')?.insertAdjacentHTML('beforeend', `
     <section class="view" id="contextView"><div class="context-rag-shell">
-      <section class="context-rag-hero"><div><div class="eyebrow">Fase 4.1 · RAG local</div><h2>Encontre contexto<br>antes de responder.</h2><p>O Compasso recupera trechos relevantes do seu acervo e preserva a origem de cada resultado.</p></div><div class="context-rag-stat"><strong id="contextRagCount">0</strong><span>fontes disponiveis</span></div></section>
+      <section class="context-rag-hero"><div><div class="eyebrow">Consulta local</div><h2>Encontre contexto<br>antes de responder.</h2><p>O Compasso recupera trechos relevantes do seu acervo e preserva a origem de cada resultado.</p></div><div class="context-rag-stat"><strong id="contextRagCount">0</strong><span>fontes disponíveis</span></div></section>
       <section class="context-rag-panel"><form class="context-rag-form" id="contextRagForm"><input id="contextRagQuery" type="search" maxlength="180" placeholder="Ex.: o que anotei sobre arquitetura de dados?" aria-label="Consultar acervo"><select id="contextRagType" aria-label="Filtrar fonte"><option value="all">Todas as fontes</option><option value="journal">Journal</option><option value="note">Notas</option><option value="evidence">Evidencias</option><option value="item">Frentes</option><option value="recall">Active Recall</option><option value="error">Caderno de erros</option></select><button class="primary-btn" type="submit">${icon('search')}Buscar</button></form><p class="context-rag-privacy" id="contextRagIndexed"></p><div class="context-rag-results" id="contextRagResults"></div></section>
     </div></section>`);
 }

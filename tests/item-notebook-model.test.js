@@ -1,0 +1,80 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const model = require('../item-notebook-model.js');
+
+test('normaliza avaliações de volumes de mangá com meias estrelas e calcula média', () => {
+  const vols = model.normalizeVolumes([
+    { number: 2, status: 'read', rating: 4.5, note: 'Arco excelente' },
+    { number: 1, status: 'read', rating: 5, note: 'Abertura marcante' },
+    { number: 3, status: 'reading', rating: 0, note: '' },
+    { number: 4, status: 'unread', rating: 9 }
+  ]);
+  assert.deepEqual(vols.map(v => v.number), [1, 2, 3, 4]);
+  assert.equal(vols[3].rating, 5);
+  const summary = model.summarizeManga(vols, 10);
+  assert.equal(summary.readCount, 2);
+  assert.equal(summary.readingCount, 1);
+  assert.equal(summary.ratedCount, 3);
+  assert.equal(summary.averageRating, 4.8);
+  assert.equal(summary.progress, 20);
+});
+
+test('gera grade de volumes preservando avaliações existentes', () => {
+  const existing = [{ number: 1, status: 'read', rating: 4.5, note: 'Ótimo começo' }];
+  const grid = model.generateVolumeRange(existing, 4, 2);
+  assert.equal(grid.length, 4);
+  assert.equal(grid[0].rating, 4.5);
+  assert.equal(grid[0].note, 'Ótimo começo');
+  assert.equal(grid[1].status, 'read');
+  assert.equal(grid[2].status, 'unread');
+});
+
+test('exporta resenha de mangá em Markdown com tabela por volume', () => {
+  const md = model.mangaReviewMarkdown({
+    title: 'Vagabond',
+    meta: 'Takehiko Inoue',
+    totalVolumes: 37,
+    volumes: [
+      { number: 1, status: 'read', rating: 5, note: 'Traço absurdo' },
+      { number: 2, status: 'read', rating: 4.5, note: 'Ritmo contemplativo' }
+    ]
+  });
+  assert.match(md, /# Vagabond — Avaliações por Volume/);
+  assert.match(md, /★ 4,8\/5/);
+  assert.match(md, /\| Vol\. 1 \| Lido \| ★ 5\/5 \| Traço absurdo \|/);
+});
+
+test('importa e deduplica grifos do Kindle My Clippings em português e inglês', () => {
+  const sample = [
+    '\uFEFFDesigning Data-Intensive Applications (Martin Kleppmann)',
+    '- Seu destaque na página 142 | Posição 2110-2118 | Adicionado: domingo, 13 de dezembro de 2026',
+    '',
+    'Replication means keeping a copy of the same data on multiple machines.',
+    '==========',
+    'Designing Data-Intensive Applications (Martin Kleppmann)',
+    '- Your Highlight on page 151 | Location 2240-2245 | Added on Sunday',
+    '',
+    'All the difficulty in replication lies in handling changes to replicated data.',
+    '==========',
+    'Outro Livro Qualquer (Outro Autor)',
+    '- Seu destaque na página 12 | Posição 90-95',
+    '',
+    'Este trecho não deve entrar quando filtrado pelo título.',
+    '==========',
+    'Designing Data-Intensive Applications (Martin Kleppmann)',
+    '- Seu marcador na página 200 | Posição 3000',
+    '',
+    'Ignorar marcador vazio'
+  ].join('\n');
+
+  const filtered = model.parseKindleClippings(sample, 'Designing Data-Intensive Applications');
+  assert.equal(filtered.length, 2);
+  assert.equal(filtered[0].location, 'pág. 142 · pos. 2110-2118');
+  assert.equal(filtered[1].location, 'pág. 151 · pos. 2240-2245');
+
+  const merged1 = model.mergeHighlights([], filtered);
+  assert.equal(merged1.addedCount, 2);
+  const merged2 = model.mergeHighlights(merged1.highlights, filtered);
+  assert.equal(merged2.addedCount, 0);
+  assert.equal(merged2.skippedCount, 2);
+});

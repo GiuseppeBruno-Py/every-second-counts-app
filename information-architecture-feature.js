@@ -2,7 +2,11 @@
 (function(root){
   const model=root.CompassoInformationArchitectureModel,runtime=root.CompassoFeatures;if(!model||!runtime)return;
   const MODE_KEY='compasso.ux.mode.v1';
-  const hubs={fronts:{title:'Frentes',kicker:'Direção e execução',lead:'Organize aquilo que está lendo, estudando e construindo.'},review:{title:'Revisão',kicker:'Evidências e decisões',lead:'Feche ciclos, identifique padrões e escolha o próximo ajuste.'}};
+  const hubs={
+    fronts:{title:'Frentes',kicker:'Direção e execução',lead:'Organize aquilo que está lendo, estudando e construindo.'},
+    atlas:{title:'Atlas',kicker:'Conhecimento conectado',lead:'Notas Markdown, caixa de entrada, grafo de conexões e consulta local.'},
+    review:{title:'Revisão',kicker:'Evidências e decisões',lead:'Feche ciclos, identifique padrões e escolha o próximo ajuste.'}
+  };
   const state={area:'today',view:'today',started:false,suppressHistory:false,opening:false};
   const icon=name=>`<svg aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const currentMode=()=>model.migratePreference(localStorage.getItem(MODE_KEY));
@@ -12,7 +16,12 @@
     const content=document.querySelector('.content');if(!content)return;
     for(const [id,meta] of Object.entries(hubs)){
       labels[id]={title:meta.title,kicker:meta.kicker};
-      if(!document.getElementById(`${id}View`))content.insertAdjacentHTML('beforeend',`<section class="view ia-hub" id="${id}View"><div class="ia-shell"><header class="ia-hero"><div class="eyebrow">${meta.kicker}</div><h2>${meta.title}</h2><p>${meta.lead}</p></header><div class="ia-grid" data-ia-grid="${id}"></div>${id==='fronts'?'<button type="button" class="ia-new-item" data-ia-command="new">+ Nova frente</button>':''}</div></section>`);
+      if(!document.getElementById(`${id}View`)){
+        const extraAction=id==='fronts'
+          ?'<button type="button" class="ia-new-item" data-ia-command="new">+ Nova frente</button>'
+          :(id==='atlas'?'<button type="button" class="ia-new-item" data-ia-command="new-note">+ Nova nota</button>':'');
+        content.insertAdjacentHTML('beforeend',`<section class="view ia-hub" id="${id}View"><div class="ia-shell"><header class="ia-hero"><div class="eyebrow">${meta.kicker}</div><h2>${meta.title}</h2><p>${meta.lead}</p></header><div class="ia-grid" data-ia-grid="${id}"></div>${extraAction}</div></section>`);
+      }
     }
   }
   function renderHub(areaId){
@@ -44,6 +53,7 @@
   }
   function command(name){
     if(name==='new'){document.getElementById('quickAdd')?.click()}
+    if(name==='new-note'){open('notes');queueMicrotask(()=>document.getElementById('newNoteBtn')?.click())}
   }
   function install(){
     document.body.classList.add('ia-installed');
@@ -55,7 +65,7 @@
     }
     ensureHubs();Object.keys(hubs).forEach(renderHub);
     const register=document.getElementById('captureGlobalBtn');if(register){register.setAttribute('aria-label','Registrar');const label=register.querySelector('span');if(label)label.textContent='Registrar'}
-    const quick=document.getElementById('quickAdd');if(quick&&!document.getElementById('iaExecuteBtn'))quick.insertAdjacentHTML('beforebegin',`<button type="button" class="secondary-btn ia-execute-global" id="iaExecuteBtn" aria-label="Executar">${icon('spark')}<span>Executar</span></button>`);
+    const quick=document.getElementById('quickAdd');if(quick&&!document.getElementById('iaExecuteBtn'))quick.insertAdjacentHTML('beforebegin',`<button type="button" class="secondary-btn ia-execute-global" id="iaExecuteBtn" aria-label="Executar">${icon('play')}<span>Executar</span></button>`);
     runtime.route('information.open',open);runtime.command('information.open',payload=>open(typeof payload==='string'?payload:payload?.route));
     runtime.on('view:changed',payload=>{if(!payload?.view)return;setActive(payload.view);if(state.started&&!state.opening)updateUrl(payload.view,true)});
     runtime.action('[data-ia-area]',({target})=>open(target.dataset.iaArea));
