@@ -6,7 +6,7 @@ const uxRuntime = { selected: null, ritualChoice: null, ritualInitialValue: "" }
 function uxInstall() {
   settingsMenu.insertAdjacentHTML(
     "beforeend",
-    `<div class="ux-mode-row"><strong>Nível da interface</strong><div class="ux-mode-tabs"><button type="button" data-ux-mode="essential">Essencial</button><button type="button" data-ux-mode="knowledge">Conhecimento</button><button type="button" data-ux-mode="advanced">Avançado</button></div></div>`,
+    `<div class="ux-mode-row"><strong>Modo da interface</strong><div class="ux-mode-tabs"><button type="button" data-ux-mode="essential">Padrão</button><button type="button" data-ux-mode="advanced">Avançado</button></div></div>`,
   );
   document.body.insertAdjacentHTML(
     "beforeend",
@@ -32,46 +32,34 @@ function uxEnhanceCard(card) {
   const edit = card.querySelector("[data-edit]");
   if (!edit) return;
   const ref = edit.dataset.edit;
+  const [domain] = ref.split(":");
   const existing = Array.from(actions.querySelectorAll(":scope > button"));
-  const pick = (role) =>
-    existing.find((b) => uxModel.actionRole(b.dataset) === role);
-  const note = pick("note"),
-    progress = pick("progress"),
-    complete = pick("complete");
+  const notebookBtn = existing.find((b) => b.dataset.openNotebook);
   const menu = document.createElement("div");
   menu.className = "ux-menu";
   existing
     .filter(
       (b) =>
-        ![note, progress, complete].includes(b) &&
+        b !== notebookBtn &&
         uxModel.actionRole(b.dataset) !== "execute",
     )
-    .forEach((b) => menu.appendChild(b));
+    .forEach((b) => {
+      b.className = "ux-menu-item";
+      menu.appendChild(b);
+    });
   actions.innerHTML = "";
   actions.classList.add("ux-card-actions");
   actions.insertAdjacentHTML(
     "beforeend",
-    `<button type="button" class="ux-btn ux-execute" data-ux-execute="${ref}">▶ Executar</button>`,
+    `<button type="button" class="ux-btn ux-execute" data-ux-execute="${ref}">▶ ${domain === "goal" ? "Executar" : "Focar"}</button>`,
   );
-  if (note) {
-    note.className = "ux-btn ux-note";
-    note.textContent = "Nota";
-    actions.appendChild(note);
-  }
-  if (progress) {
-    progress.className = "ux-btn ux-progress";
-    progress.textContent = "Progresso";
-    actions.appendChild(progress);
-  }
-  if (complete) {
-    complete.className = "ux-btn ux-complete";
-    complete.textContent =
-      complete.dataset.reopen !== undefined ? "Reabrir" : "Concluir";
-    actions.appendChild(complete);
+  if (notebookBtn) {
+    notebookBtn.className = "ux-btn ux-notebook";
+    actions.appendChild(notebookBtn);
   }
   actions.insertAdjacentHTML(
     "beforeend",
-    '<button type="button" class="ux-btn ux-more" data-ux-more aria-label="Mais opções">•••</button>',
+    '<button type="button" class="ux-btn ux-more" data-ux-more aria-label="Mais opções" title="Mais opções">•••</button>',
   );
   if (!menu.children.length)
     menu.innerHTML = '<div class="ux-empty">Nenhuma opção adicional.</div>';
@@ -164,6 +152,11 @@ CompassoFeatures.action("[data-ux-more]", ({ target }) => {
     if (x !== menu) x.classList.remove("open");
   });
   menu?.classList.toggle("open");
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".ux-card-actions")) {
+    document.querySelectorAll(".ux-menu.open").forEach((x) => x.classList.remove("open"));
+  }
 });
 CompassoFeatures.action("[data-ux-run]", ({ target }) =>
   uxRun(target.dataset.uxRun, target),

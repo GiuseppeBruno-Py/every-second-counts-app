@@ -1,0 +1,228 @@
+/* Compasso · Hábitos mínimos e Correlação Energia × Foco (Hoje, Journal e Ritmo & Histórico) */
+(function(root) {
+  const model = root.CompassoHabitsEnergyModel;
+  const runtime = root.CompassoFeatures;
+  if (!model || !runtime) return;
+
+  const esc = v => typeof escapeHtml === 'function'
+    ? escapeHtml(String(v ?? ''))
+    : String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  function getHabits() {
+    state.data.habits = model.normalizeHabits(state.data.habits);
+    return state.data.habits;
+  }
+
+  function formatMinutes(mins) {
+    const m = Math.max(0, Math.round(Number(mins) || 0));
+    if (m < 60) return `${m} min`;
+    const h = Math.floor(m / 60), rem = m % 60;
+    return rem ? `${h}h ${String(rem).padStart(2, '0')}m` : `${h}h`;
+  }
+
+  function renderEnergyCorrelationHtml(compact = false) {
+    const corr = model.computeEnergyFocusCorrelation(state.data);
+    const maxMins = Math.max(1, ...corr.rows.map(r => r.totalMinutes));
+    return `
+      <div class="he-corr${compact ? ' is-compact' : ''}">
+        <div class="he-head">
+          <div>
+            <div class="eyebrow">Correlação Energia × Foco</div>
+            <h3>Em qual energia você rende melhor</h3>
+          </div>
+          <span class="he-badge">${corr.totalLinkedSessions} ${corr.totalLinkedSessions === 1 ? 'sessão correlacionada' : 'sessões correlacionadas'}</span>
+        </div>
+        <p class="he-insight">${esc(corr.insight)}</p>
+        <div class="he-corr-grid">
+          ${corr.rows.map(r => `
+            <article class="he-corr-card" data-energy-level="${r.level}">
+              <div class="he-corr-top">
+                <span>${esc(r.label)}</span>
+                <strong>${formatMinutes(r.totalMinutes)}</strong>
+              </div>
+              <div class="he-corr-bar"><span style="width:${r.totalMinutes ? Math.max(8, Math.round((r.totalMinutes / maxMins) * 100)) : 0}%"></span></div>
+              <small>${r.sessionsCount} sessões · média ${r.avgSessionMinutes} min${r.planCompletionRate !== null ? ` · ${r.planCompletionRate}% do plano` : ''}</small>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTodayHabits() {
+    const directionsCard = document.getElementById('todayDirections')?.closest('.today-panel');
+    if (!directionsCard) return;
+    let host = document.getElementById('todayHabitsPanel');
+    if (!host) {
+      host = document.createElement('section');
+      host.id = 'todayHabitsPanel';
+      host.className = 'today-panel today-habits-panel';
+      directionsCard.after(host);
+    }
+
+    const today = model.dateKey();
+    const active = getHabits().filter(h => !h.archived);
+    const doneCount = active.filter(h => Boolean(h.logs[today])).length;
+
+    host.innerHTML = `
+      <div class="today-panel-head">
+        <div>
+          <div class="eyebrow">Ritmo mínimo</div>
+          <h3>Hábitos de hoje</h3>
+        </div>
+        <span class="he-badge">${doneCount}/${active.length}</span>
+      </div>
+      ${active.length ? `
+        <div class="he-today-list">
+          ${active.map(h => {
+            const st = model.habitStats(h, today);
+            return `
+              <button type="button" class="he-habit-pill${st.doneToday ? ' is-done' : ''}" data-habit-toggle="${esc(h.id)}:${today}" aria-pressed="${st.doneToday}">
+                <span class="he-check" aria-hidden="true">${st.doneToday ? '✓' : ''}</span>
+                <span class="he-habit-name">${esc(h.title)}</span>
+                <small class="he-habit-streak">${st.streak ? `${st.streak}d` : `${st.weekDone}/7`}</small>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : '<p class="he-empty-inline">Adicione 2 ou 3 hábitos mínimos (ex.: Anki diário, 1h listening, Ler 20 min).</p>'}
+      <form class="he-quick-add" id="todayHabitQuickForm">
+        <input id="todayHabitQuickInput" type="text" maxlength="120" placeholder="Novo hábito mínimo…" aria-label="Novo hábito mínimo" />
+        <button type="submit" class="quiet-btn">+ Adicionar</button>
+      </form>
+    `;
+  }
+
+  function renderJournalTab(surface) {
+    if (!surface) return;
+    const today = model.dateKey();
+    const active = getHabits().filter(h => !h.archived);
+    const days = model.lastNDays(7, today);
+
+    surface.innerHTML = `
+      <div class="he-journal-shell">
+        <section class="journal-panel">
+          <div class="he-head">
+            <div>
+              <div class="eyebrow">Hábitos mínimos · 7 dias</div>
+              <h3>Constância leve, sem punição</h3>
+            </div>
+            <span class="he-badge">${active.filter(h => h.logs[today]).length}/${active.length} hoje</span>
+          </div>
+
+          <form class="he-add-form" id="journalHabitAddForm">
+            <input id="journalHabitInput" type="text" maxlength="120" required placeholder="Ex.: Revisar Anki · 1h listening · Ler 20 min" />
+            <button type="submit" class="primary-btn">Adicionar hábito</button>
+          </form>
+
+          ${active.length ? `
+            <div class="he-matrix">
+              <div class="he-matrix-head">
+                <span>Hábito</span>
+                <div class="he-days-cols">
+                  ${days.map(d => `<span class="${d.key === today ? 'is-today' : ''}">${d.weekday}<small>${d.dayNum}</small></span>`).join('')}
+                </div>
+                <span>Semana</span>
+              </div>
+              ${active.map(h => {
+                const st = model.habitStats(h, today);
+                return `
+                  <article class="he-matrix-row">
+                    <div class="he-matrix-title">
+                      <strong>${esc(h.title)}</strong>
+                      <button type="button" class="he-del-btn" data-habit-delete="${esc(h.id)}" aria-label="Remover ${esc(h.title)}" title="Remover hábito">×</button>
+                    </div>
+                    <div class="he-days-cols">
+                      ${st.days.map(d => `<button type="button" class="he-day-dot${d.done ? ' is-done' : ''}${d.key === today ? ' is-today' : ''}" data-habit-toggle="${esc(h.id)}:${d.key}" aria-label="${esc(h.title)} em ${d.key}" aria-pressed="${d.done}">${d.done ? '✓' : ''}</button>`).join('')}
+                    </div>
+                    <span class="he-matrix-stat">${st.weekDone}/7${st.streak ? ` · ${st.streak}d` : ''}</span>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="journal-empty">
+              <strong>Nenhum hábito mínimo cadastrado.</strong>
+              Crie poucos hábitos leves que sustentam suas leituras e estudos (ex.: Anki, listening, leitura diária).
+            </div>
+          `}
+        </section>
+
+        <section class="journal-panel">
+          ${renderEnergyCorrelationHtml(false)}
+        </section>
+      </div>
+    `;
+  }
+
+  function renderAnalyticsEnergy() {
+    const slot = document.getElementById('analyticsEnergySection');
+    if (!slot) return;
+    slot.innerHTML = renderEnergyCorrelationHtml(true);
+  }
+
+  function addHabit(title) {
+    const clean = String(title || '').trim().slice(0, 120);
+    if (!clean) return;
+    const list = getHabits();
+    if (list.some(h => !h.archived && h.title.toLowerCase() === clean.toLowerCase())) {
+      showToast('Este hábito já existe.');
+      return;
+    }
+    list.push({ id: `hab${Date.now()}`, title: clean, archived: false, logs: {}, createdAt: new Date().toISOString() });
+    state.data.habits = list;
+    saveData(`Hábito adicionado: ${clean}`);
+  }
+
+  function install() {
+    document.addEventListener('click', event => {
+      const toggleBtn = event.target.closest('[data-habit-toggle]');
+      if (toggleBtn) {
+        const [habitId, day] = toggleBtn.dataset.habitToggle.split(':');
+        state.data.habits = model.toggleHabitLog(getHabits(), habitId, day);
+        saveData('Hábito atualizado');
+        return;
+      }
+
+      const delBtn = event.target.closest('[data-habit-delete]');
+      if (delBtn) {
+        const habitId = delBtn.dataset.habitDelete;
+        state.data.habits = getHabits().filter(h => h.id !== habitId);
+        saveData('Hábito removido');
+      }
+    });
+
+    document.addEventListener('submit', event => {
+      if (event.target.id === 'todayHabitQuickForm') {
+        event.preventDefault();
+        const input = document.getElementById('todayHabitQuickInput');
+        if (!input?.value.trim()) return;
+        addHabit(input.value);
+        input.value = '';
+        return;
+      }
+
+      if (event.target.id === 'journalHabitAddForm') {
+        event.preventDefault();
+        const input = document.getElementById('journalHabitInput');
+        if (!input?.value.trim()) return;
+        addHabit(input.value);
+        input.value = '';
+      }
+    });
+  }
+
+  install();
+  runtime.register('habits-energy', {
+    order: 930,
+    afterRender() {
+      renderTodayHabits();
+      renderAnalyticsEnergy();
+      const surface = document.getElementById('journalSurface');
+      if (typeof journalRuntime === 'object' && journalRuntime.mode === 'habits' && surface) {
+        renderJournalTab(surface);
+      }
+    }
+  });
+  root.CompassoHabitsEnergy = Object.freeze({ renderTodayHabits, renderJournalTab, renderAnalyticsEnergy });
+})(globalThis);

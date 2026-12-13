@@ -1090,15 +1090,19 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
         return `<button class="filter ${state.filters[domain] === status ? 'active' : ''}" data-domain="${domain}" data-filter="${status}">${statusLabels[status]} · ${count}</button>`;
       }).join('');
       let cognitiveRow = document.querySelector(`[data-cognitive-filters="${domain}"]`);
+      const selected = state.cognitiveFilters[domain];
       if (!cognitiveRow) {
-        cognitiveRow = document.createElement('div'); cognitiveRow.className = 'cognitive-filter-row'; cognitiveRow.dataset.cognitiveFilters = domain;
+        cognitiveRow = document.createElement('div'); cognitiveRow.className = 'reading-format-row'; cognitiveRow.dataset.cognitiveFilters = domain;
         document.querySelector(`[data-filters="${domain}"]`).after(cognitiveRow);
       }
-      const selected = state.cognitiveFilters[domain];
-      const formatFilterHtml = domain === 'reading'
-        ? `<select data-reading-format-filter aria-label="Filtrar por formato de leitura"><option value="">Todos os formatos</option><option value="physical" ${state.readingFormatFilter === 'physical' ? 'selected' : ''}>Livros físicos</option><option value="kindle" ${state.readingFormatFilter === 'kindle' ? 'selected' : ''}>Kindle / digital</option><option value="manga" ${state.readingFormatFilter === 'manga' ? 'selected' : ''}>Mangás</option></select>`
+      const formatPills = domain === 'reading'
+        ? [['', 'Todos os formatos'], ['physical', 'Físicos'], ['kindle', 'Kindle / digital'], ['manga', 'Mangás']]
+            .map(([val, label]) => `<button type="button" class="format-pill ${(state.readingFormatFilter || '') === val ? 'active' : ''}" data-reading-format-pill="${val}">${label}</button>`).join('')
         : '';
-      cognitiveRow.innerHTML = `${formatFilterHtml}<select data-cognitive-filter="workType" data-domain="${domain}" aria-label="Filtrar por tipo de trabalho"><option value="">Todos os tipos</option>${Object.entries(cognitiveOptions.workType).map(([value,label]) => `<option value="${value}" ${selected.workType === value ? 'selected' : ''}>${label}</option>`).join('')}</select><select data-cognitive-filter="cognitiveDemand" data-domain="${domain}" aria-label="Filtrar por demanda cognitiva"><option value="">Toda demanda</option>${Object.entries(cognitiveOptions.cognitiveDemand).map(([value,label]) => `<option value="${value}" ${selected.cognitiveDemand === value ? 'selected' : ''}>${label}</option>`).join('')}</select>`;
+      const advFilters = `<details class="cognitive-filter-disclosure"><summary>Filtros avançados</summary><div class="cognitive-filter-row"><select data-cognitive-filter="workType" data-domain="${domain}" aria-label="Filtrar por tipo de trabalho"><option value="">Todos os tipos</option>${Object.entries(cognitiveOptions.workType).map(([value,label]) => `<option value="${value}" ${selected.workType === value ? 'selected' : ''}>${label}</option>`).join('')}</select><select data-cognitive-filter="cognitiveDemand" data-domain="${domain}" aria-label="Filtrar por demanda cognitiva"><option value="">Toda demanda</option>${Object.entries(cognitiveOptions.cognitiveDemand).map(([value,label]) => `<option value="${value}" ${selected.cognitiveDemand === value ? 'selected' : ''}>${label}</option>`).join('')}</select></div></details>`;
+      cognitiveRow.className = domain === 'reading' ? 'reading-format-row' : 'reading-format-row is-compact';
+      cognitiveRow.hidden = false;
+      cognitiveRow.innerHTML = `${formatPills}${advFilters}`;
     }
 
     function quickProgressConfig(item, domain) {
@@ -1136,18 +1140,54 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       const items = state.data[domain].filter(item => (state.filters[domain] === 'all' || item.status === state.filters[domain]) && (domain !== 'reading' || !state.readingFormatFilter || (item.readingFormat || 'physical') === state.readingFormatFilter) && (!cognitiveFilter.workType || item.workType === cognitiveFilter.workType) && (!cognitiveFilter.cognitiveDemand || item.cognitiveDemand === cognitiveFilter.cognitiveDemand) && (!query || `${item.title} ${item.meta} ${item.note} ${item.expectedOutcome}`.toLowerCase().includes(query)));
       const grid = document.getElementById(`${domain}Grid`);
       if (!items.length) { grid.innerHTML = `<div class="empty-state">${icon('search')}<strong>Nenhum item encontrado</strong>Ajuste o filtro ou adicione um novo item.</div>`; return; }
-      grid.innerHTML = items.map(item => { const metric = metricInfo(item, domain); const qp = quickProgressConfig(item, domain); const isManga = domain === 'reading' && item.readingFormat === 'manga'; const mangaSummary = isManga && globalThis.CompassoItemNotebookModel ? globalThis.CompassoItemNotebookModel.summarizeManga(item.volumes, item.totalVolumes) : null; const hlCount = Array.isArray(item.highlights) ? item.highlights.length : 0; return `
-        <article class="item-card" data-domain="${domain}" data-item-id="${escapeHtml(item.id)}">
-          <div class="item-top">${domain === 'reading' && item.coverImage ? `<img class="book-cover" src="${item.coverImage}" alt="Capa de ${escapeHtml(item.title)}" data-open-notebook="${domain}:${item.id}">` : `<div class="item-icon ${domainColors[domain]}" data-open-notebook="${domain}:${item.id}">${icon(item.icon || domainIcons[domain])}</div>`}<div class="item-top-actions"><button type="button" class="notebook-pill-btn" data-open-notebook="${domain}:${item.id}">${isManga ? 'Volumes & Notas' : 'Caderno'}${hlCount ? ` · ${hlCount}` : ''}</button><button class="more-btn" data-edit="${domain}:${item.id}" aria-label="Editar ${escapeHtml(item.title)}" title="Editar">${icon('compasso-journal')}</button></div></div>
-          <h3 class="item-title-trigger" data-open-notebook="${domain}:${item.id}">${escapeHtml(item.title)}</h3><div class="item-meta">${escapeHtml(item.meta || 'Sem contexto definido')}${isManga ? ` · <span class="manga-badge">Mangá${mangaSummary?.averageRating ? ` ★ ${globalThis.CompassoItemNotebookModel.formatStars(mangaSummary.averageRating)}` : ''}</span>` : ''}</div>
+      const nbModel = globalThis.CompassoItemNotebookModel;
+      grid.innerHTML = items.map(item => {
+        const metric = metricInfo(item, domain);
+        const qp = quickProgressConfig(item, domain);
+        const isManga = domain === 'reading' && item.readingFormat === 'manga';
+        const mangaSummary = isManga && nbModel ? nbModel.summarizeManga(item.volumes, item.totalVolumes) : null;
+        const topicsSummary = domain === 'study' && nbModel?.summarizeStudyTopics ? nbModel.summarizeStudyTopics(item.studyTopics, item.examDate) : null;
+        const hlCount = Array.isArray(item.highlights) ? item.highlights.length : 0;
+        const notebookLabel = isManga
+          ? `Volumes${mangaSummary?.read ? ` · ${mangaSummary.read}` : ''}`
+          : (topicsSummary?.total ? `Edital · ${topicsSummary.done}/${topicsSummary.total}` : (hlCount ? `Caderno · ${hlCount}` : 'Caderno'));
+        const displayProgress = topicsSummary?.total && !metric.hasTarget ? topicsSummary.percent : metric.progress;
+        const displayMetric = topicsSummary?.total && !metric.hasTarget
+          ? `${topicsSummary.done} de ${topicsSummary.total} tópicos${topicsSummary.reviewCount ? ` · ${topicsSummary.reviewCount} p/ revisar` : ''}`
+          : metricDescription(item, domain);
+        const topMetaBadge = isManga
+          ? `<span class="item-chip is-accent">Mangá${mangaSummary?.averageRating ? ` ★ ${nbModel.formatStars(mangaSummary.averageRating)}` : ''}</span>`
+          : (topicsSummary?.examLabel ? `<span class="item-chip ${topicsSummary.examUrgent ? 'is-accent' : ''}">${escapeHtml(topicsSummary.examLabel)}</span>` : '');
+        return `
+        <article class="item-card item-card-editorial" data-domain="${domain}" data-status="${item.status}" data-item-id="${escapeHtml(item.id)}">
+          <div class="item-card-top">
+            <span class="item-status-dot is-${item.status}">${statusLabels[item.status]}</span>
+            ${topMetaBadge}
+          </div>
+          <div class="item-head-editorial">
+            ${domain === 'reading' && item.coverImage
+              ? `<img class="book-cover" src="${item.coverImage}" alt="Capa de ${escapeHtml(item.title)}" data-open-notebook="${domain}:${item.id}">`
+              : `<div class="item-icon ${domainColors[domain]}" data-open-notebook="${domain}:${item.id}">${icon(item.icon || domainIcons[domain])}</div>`}
+            <div class="item-head-copy">
+              <h3 class="item-title-trigger" data-open-notebook="${domain}:${item.id}">${escapeHtml(item.title)}</h3>
+              <div class="item-meta">${escapeHtml(item.meta || 'Sem contexto definido')}</div>
+            </div>
+          </div>
           ${item.note ? `<p class="item-note">${escapeHtml(item.note)}</p>` : ''}
-          ${(item.workType || item.cognitiveDemand || item.requiredEnergy || item.estimatedMinutes) ? `<div class="cognitive-badges">${item.workType ? `<span class="cognitive-badge ${item.workType}">${cognitiveOptions.workType[item.workType]}</span>` : ''}${item.cognitiveDemand ? `<span class="cognitive-badge">${cognitiveOptions.cognitiveDemand[item.cognitiveDemand]}</span>` : ''}${item.requiredEnergy ? `<span class="cognitive-badge">${cognitiveOptions.requiredEnergy[item.requiredEnergy]}</span>` : ''}${item.estimatedMinutes ? `<span class="cognitive-badge">${item.estimatedMinutes} min</span>` : ''}</div>` : ''}
-          ${item.expectedOutcome ? `<p class="item-note"><strong>Resultado:</strong> ${escapeHtml(item.expectedOutcome)}</p>` : ''}
-          <div class="item-metric">${icon(metric.config.icon)}<span>${escapeHtml(metricDescription(item, domain))}</span></div>
-          ${qp ? `<div class="quick-progress-row" data-quick-wrap="${domain}:${item.id}"><button type="button" class="quick-progress-btn" data-quick-step="${domain}:${item.id}:${qp.delta}">${qp.label}</button><button type="button" class="quick-progress-btn is-subtle" data-quick-toggle="${domain}:${item.id}" aria-expanded="false">Definir</button><form class="quick-progress-form" data-quick-form="${domain}:${item.id}" hidden><input type="number" min="0" step="${qp.step}" ${qp.metric.total > 0 ? `max="${qp.metric.total}"` : ''} value="${qp.metric.current}" aria-label="${escapeHtml(qp.metric.config.currentLabel)}"><button type="submit" class="quick-progress-btn is-save">OK</button></form></div>` : ''}
-          <div class="item-bottom"><div class="status-row"><span class="status ${item.status}">${statusLabels[item.status]}</span><strong>${metric.hasTarget ? '' : '~'}${metric.progress}%</strong></div><div class="progress"><span style="width:${metric.progress}%"></span></div>
-          <div class="card-actions"><button data-note="${domain}:${item.id}">Abrir nota</button><button data-edit="${domain}:${item.id}">Progresso</button>${item.status !== 'done' ? `<button data-complete="${domain}:${item.id}">Concluir</button>` : `<button data-reopen="${domain}:${item.id}">Reabrir</button>`}</div></div>
-        </article>`; }).join('');
+          ${(item.workType || item.cognitiveDemand || item.requiredEnergy || item.estimatedMinutes) ? `<div class="cognitive-badges" hidden>${item.workType ? `<span class="cognitive-badge ${item.workType}">${cognitiveOptions.workType[item.workType]}</span>` : ''}${item.cognitiveDemand ? `<span class="cognitive-badge">${cognitiveOptions.cognitiveDemand[item.cognitiveDemand]}</span>` : ''}${item.requiredEnergy ? `<span class="cognitive-badge">${cognitiveOptions.requiredEnergy[item.requiredEnergy]}</span>` : ''}${item.estimatedMinutes ? `<span class="cognitive-badge">${item.estimatedMinutes} min</span>` : ''}</div>` : ''}
+          <div class="item-bottom">
+            <div class="item-metric-row">
+              <span class="item-metric-copy">${escapeHtml(displayMetric)}</span>
+              <div class="item-metric-right">
+                ${qp ? `<button type="button" class="quick-progress-btn" data-quick-step="${domain}:${item.id}:${qp.delta}">${qp.label}</button>` : ''}
+                <strong class="item-pct">${metric.hasTarget || topicsSummary?.total ? '' : '~'}${displayProgress}%</strong>
+              </div>
+            </div>
+            <div class="progress"><span style="width:${displayProgress}%"></span></div>
+            <div class="card-actions" data-notebook-label="${escapeHtml(notebookLabel)}"><button data-open-notebook="${domain}:${item.id}">${escapeHtml(notebookLabel)}</button><button data-note="${domain}:${item.id}">Nota no Atlas</button><button data-edit="${domain}:${item.id}">Editar e progresso</button>${item.status !== 'done' ? `<button data-complete="${domain}:${item.id}">Concluir</button>` : `<button data-reopen="${domain}:${item.id}">Reabrir</button>`}</div>
+          </div>
+        </article>`;
+      }).join('');
     }
 
     function folderPath(folderId) {
@@ -1595,6 +1635,15 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       const [d, id] = form.dataset.quickForm.split(':');
       const input = form.querySelector('input');
       quickUpdateItemProgress(d, id, input?.value);
+    });
+    document.addEventListener('click', event => {
+      const fmtPill = event.target.closest('[data-reading-format-pill]');
+      if (fmtPill) {
+        state.readingFormatFilter = fmtPill.dataset.readingFormatPill || '';
+        renderFilters('reading');
+        renderGrid('reading');
+        return;
+      }
     });
     document.addEventListener('change', event => {
       const formatFilter = event.target.closest('[data-reading-format-filter]');
