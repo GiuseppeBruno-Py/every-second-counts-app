@@ -93,72 +93,73 @@
     `;
   }
 
-  function renderJournalTab(surface) {
-    if (!surface) return;
+  function renderHabitsMatrixHtml() {
     const today = model.dateKey();
     const active = getHabits().filter(h => !h.archived);
     const days = model.lastNDays(7, today);
+    return `
+      <div class="he-head">
+        <div>
+          <div class="eyebrow">Hábitos mínimos · 7 dias</div>
+          <h3>Constância leve, sem punição</h3>
+        </div>
+        <span class="he-badge">${active.filter(h => h.logs[today]).length}/${active.length} hoje</span>
+      </div>
 
+      <form class="he-add-form" id="journalHabitAddForm">
+        <input id="journalHabitInput" type="text" maxlength="120" required placeholder="Ex.: Revisar Anki · 1h listening · Ler 20 min" />
+        <button type="submit" class="primary-btn">Adicionar hábito</button>
+      </form>
+
+      ${active.length ? `
+        <div class="he-matrix">
+          <div class="he-matrix-head">
+            <span>Hábito</span>
+            <div class="he-days-cols">
+              ${days.map(d => `<span class="${d.key === today ? 'is-today' : ''}">${d.weekday}<small>${d.dayNum}</small></span>`).join('')}
+            </div>
+            <span>Semana</span>
+          </div>
+          ${active.map(h => {
+            const st = model.habitStats(h, today);
+            return `
+              <article class="he-matrix-row">
+                <div class="he-matrix-title">
+                  <strong>${esc(h.title)}</strong>
+                  <button type="button" class="he-del-btn" data-habit-delete="${esc(h.id)}" aria-label="Remover ${esc(h.title)}" title="Remover hábito">×</button>
+                </div>
+                <div class="he-days-cols">
+                  ${st.days.map(d => `<button type="button" class="he-day-dot${d.done ? ' is-done' : ''}${d.key === today ? ' is-today' : ''}" data-habit-toggle="${esc(h.id)}:${d.key}" aria-label="${esc(h.title)} em ${d.key}" aria-pressed="${d.done}">${d.done ? '✓' : ''}</button>`).join('')}
+                </div>
+                <span class="he-matrix-stat">${st.weekDone}/7${st.streak ? ` · ${st.streak}d` : ''}</span>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      ` : `
+        <div class="he-empty-box">
+          <strong>Nenhum hábito mínimo cadastrado.</strong>
+          <span>Crie poucos hábitos leves que sustentam suas leituras e estudos (ex.: Anki, listening, leitura diária).</span>
+        </div>
+      `}
+    `;
+  }
+
+  function renderJournalTab(surface) {
+    if (!surface) return;
     surface.innerHTML = `
       <div class="he-journal-shell">
-        <section class="journal-panel">
-          <div class="he-head">
-            <div>
-              <div class="eyebrow">Hábitos mínimos · 7 dias</div>
-              <h3>Constância leve, sem punição</h3>
-            </div>
-            <span class="he-badge">${active.filter(h => h.logs[today]).length}/${active.length} hoje</span>
-          </div>
-
-          <form class="he-add-form" id="journalHabitAddForm">
-            <input id="journalHabitInput" type="text" maxlength="120" required placeholder="Ex.: Revisar Anki · 1h listening · Ler 20 min" />
-            <button type="submit" class="primary-btn">Adicionar hábito</button>
-          </form>
-
-          ${active.length ? `
-            <div class="he-matrix">
-              <div class="he-matrix-head">
-                <span>Hábito</span>
-                <div class="he-days-cols">
-                  ${days.map(d => `<span class="${d.key === today ? 'is-today' : ''}">${d.weekday}<small>${d.dayNum}</small></span>`).join('')}
-                </div>
-                <span>Semana</span>
-              </div>
-              ${active.map(h => {
-                const st = model.habitStats(h, today);
-                return `
-                  <article class="he-matrix-row">
-                    <div class="he-matrix-title">
-                      <strong>${esc(h.title)}</strong>
-                      <button type="button" class="he-del-btn" data-habit-delete="${esc(h.id)}" aria-label="Remover ${esc(h.title)}" title="Remover hábito">×</button>
-                    </div>
-                    <div class="he-days-cols">
-                      ${st.days.map(d => `<button type="button" class="he-day-dot${d.done ? ' is-done' : ''}${d.key === today ? ' is-today' : ''}" data-habit-toggle="${esc(h.id)}:${d.key}" aria-label="${esc(h.title)} em ${d.key}" aria-pressed="${d.done}">${d.done ? '✓' : ''}</button>`).join('')}
-                    </div>
-                    <span class="he-matrix-stat">${st.weekDone}/7${st.streak ? ` · ${st.streak}d` : ''}</span>
-                  </article>
-                `;
-              }).join('')}
-            </div>
-          ` : `
-            <div class="journal-empty">
-              <strong>Nenhum hábito mínimo cadastrado.</strong>
-              Crie poucos hábitos leves que sustentam suas leituras e estudos (ex.: Anki, listening, leitura diária).
-            </div>
-          `}
-        </section>
-
-        <section class="journal-panel">
-          ${renderEnergyCorrelationHtml(false)}
-        </section>
+        <section class="journal-panel">${renderHabitsMatrixHtml()}</section>
+        <section class="journal-panel">${renderEnergyCorrelationHtml(false)}</section>
       </div>
     `;
   }
 
   function renderAnalyticsEnergy() {
+    const habitsSlot = document.getElementById('analyticsHabitsSection');
+    if (habitsSlot) habitsSlot.innerHTML = renderHabitsMatrixHtml();
     const slot = document.getElementById('analyticsEnergySection');
-    if (!slot) return;
-    slot.innerHTML = renderEnergyCorrelationHtml(true);
+    if (slot) slot.innerHTML = renderEnergyCorrelationHtml(true);
   }
 
   function addHabit(title) {

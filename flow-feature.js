@@ -63,7 +63,7 @@ installFlowProfileFields();
 installFlowUi();
 
 const openDialogWithoutFlow=openDialog;
-openDialog=function(domain,itemId=null){openDialogWithoutFlow(domain,itemId);const item=itemId?state.data[domain].find(entry=>entry.id===itemId):null;document.getElementById('workContextField').value=item?.workContext||'';document.getElementById('priorityField').value=item?.priority||'';document.getElementById('dueDateField').value=item?.dueDate||'';if(item?.workContext||item?.priority||item?.dueDate)document.getElementById('cognitiveFields').open=true;};
+openDialog=function(domain,itemId=null){openDialogWithoutFlow(domain,itemId);const item=itemId?state.data[domain].find(entry=>entry.id===itemId):null;document.getElementById('workContextField').value=item?.workContext||'';document.getElementById('priorityField').value=item?.priority||'';document.getElementById('dueDateField').value=item?.dueDate||'';};
 
 const finishSessionWithoutFlow=finishSession;
 finishSession=async function(...args){return await finishSessionWithoutFlow(...args);};
