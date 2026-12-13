@@ -194,8 +194,122 @@
     return header.join('\n') + '\n';
   }
 
+  const STUDY_TOPIC_STATUSES = Object.freeze(['pending', 'studying', 'review', 'done']);
+
+  function normalizeStudyTopic(entry, fallbackIndex = 1) {
+    if (!entry || typeof entry !== 'object') return null;
+    const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, 180) : '';
+    if (!title) return null;
+    const status = STUDY_TOPIC_STATUSES.includes(entry.status) ? entry.status : 'pending';
+    const module = typeof entry.module === 'string' ? entry.module.trim().slice(0, 80) : '';
+    const notes = typeof entry.notes === 'string' ? entry.notes.trim().slice(0, 800) : '';
+    const nextReviewAt = typeof entry.nextReviewAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(entry.nextReviewAt)
+      ? entry.nextReviewAt.slice(0, 10)
+      : null;
+    const now = new Date().toISOString();
+    return {
+      id: typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : `top${Date.now()}_${fallbackIndex}`,
+      title,
+      module,
+      status,
+      nextReviewAt,
+      notes,
+      updatedAt: typeof entry.updatedAt === 'string' && entry.updatedAt ? entry.updatedAt : now
+    };
+  }
+
+  function normalizeStudyTopics(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    list.forEach((entry, idx) => {
+      const norm = normalizeStudyTopic(entry, idx + 1);
+      if (!norm || seen.has(norm.id)) return;
+      seen.add(norm.id);
+      out.push(norm);
+    });
+    return out;
+  }
+
+  function parseTopicsBulk(rawText) {
+    const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    const stamp = Date.now();
+    let currentModule = '';
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      if (/^#{1,3}\s+/.test(trimmed)) {
+        currentModule = trimmed.replace(/^#{1,3}\s+/, '').trim().slice(0, 80);
+        return;
+      }
+      const clean = trimmed
+        .replace(/^[-*•]\s*/, '')
+        .replace(/^\[[ xX]?\]\s*/, '')
+        .trim();
+      if (!clean) return;
+      out.push({
+        id: `top${stamp}_${idx}`,
+        title: clean.slice(0, 180),
+        module: currentModule,
+        status: /^\[[xX]\]/.test(trimmed.replace(/^[-*•]\s*/, '')) ? 'done' : 'pending',
+        nextReviewAt: null,
+        notes: '',
+        updatedAt: new Date().toISOString()
+      });
+    });
+    return out;
+  }
+
+  function computeExamCountdown(examDate, todayKey = new Date().toISOString().slice(0, 10)) {
+    if (typeof examDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(examDate.trim())) {
+      return { examDate: '', daysLeft: null, label: '', urgent: false };
+    }
+    const target = new Date(`${examDate.trim()}T12:00:00Z`);
+    const today = new Date(`${String(todayKey).slice(0, 10)}T12:00:00Z`);
+    if (Number.isNaN(target.getTime()) || Number.isNaN(today.getTime())) {
+      return { examDate: '', daysLeft: null, label: '', urgent: false };
+    }
+    const daysLeft = Math.round((target.getTime() - today.getTime()) / 86400000);
+    let label = '';
+    if (daysLeft === 0) label = 'Prova hoje';
+    else if (daysLeft === 1) label = 'Prova amanhã';
+    else if (daysLeft > 1) label = `Prova em ${daysLeft}d`;
+    else label = `Prova há ${Math.abs(daysLeft)}d`;
+    return {
+      examDate: examDate.trim(),
+      daysLeft,
+      label,
+      urgent: daysLeft >= 0 && daysLeft <= 14
+    };
+  }
+
+  function summarizeStudyTopics(topics, examDate = '', todayKey = new Date().toISOString().slice(0, 10)) {
+    const list = normalizeStudyTopics(topics);
+    const done = list.filter(t => t.status === 'done').length;
+    const reviewCount = list.filter(t => t.status === 'review').length;
+    const studyingCount = list.filter(t => t.status === 'studying').length;
+    const pendingCount = list.filter(t => t.status === 'pending').length;
+    const total = list.length;
+    const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    const countdown = computeExamCountdown(examDate, todayKey);
+    return {
+      total,
+      done,
+      reviewCount,
+      studyingCount,
+      pendingCount,
+      percent,
+      examDate: countdown.examDate,
+      examDaysLeft: countdown.daysLeft,
+      examLabel: countdown.label,
+      examUrgent: countdown.urgent
+    };
+  }
+
   return Object.freeze({
     VOLUME_STATUSES,
+    STUDY_TOPIC_STATUSES,
     normalizeRating,
     normalizeVolume,
     normalizeVolumes,
@@ -207,6 +321,11 @@
     normalizeHighlights,
     mergeHighlights,
     parseKindleClippings,
-    mangaReviewMarkdown
+    mangaReviewMarkdown,
+    normalizeStudyTopic,
+    normalizeStudyTopics,
+    parseTopicsBulk,
+    computeExamCountdown,
+    summarizeStudyTopics
   });
 });

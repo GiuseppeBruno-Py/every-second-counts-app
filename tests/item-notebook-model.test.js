@@ -78,3 +78,28 @@ test('importa e deduplica grifos do Kindle My Clippings em português e inglês'
   assert.equal(merged2.addedCount, 0);
   assert.equal(merged2.skippedCount, 2);
 });
+
+test('importa edital em lote com módulos e calcula contagem regressiva da prova', () => {
+  const bulk = model.parseTopicsBulk([
+    '# Módulo 1 · Lakehouse',
+    '- [x] Arquitetura Medallion',
+    '- Delta Tables e otimização',
+    '# Módulo 2 · Segurança',
+    '* Row-level security'
+  ].join('\n'));
+  assert.equal(bulk.length, 3);
+  assert.equal(bulk[0].module, 'Módulo 1 · Lakehouse');
+  assert.equal(bulk[0].status, 'done');
+  assert.equal(bulk[2].module, 'Módulo 2 · Segurança');
+  assert.equal(bulk[2].status, 'pending');
+
+  bulk[1].status = 'review';
+  const summary = model.summarizeStudyTopics(bulk, '2026-12-23', '2026-12-13');
+  assert.equal(summary.total, 3);
+  assert.equal(summary.done, 1);
+  assert.equal(summary.reviewCount, 1);
+  assert.equal(summary.percent, 33);
+  assert.equal(summary.examDaysLeft, 10);
+  assert.equal(summary.examLabel, 'Prova em 10d');
+  assert.equal(summary.examUrgent, true);
+});

@@ -2,7 +2,7 @@
  * Injetado após sessões, evidências e revisão semanal no módulo principal.
  */
 
-labels.analytics = { title: 'Consistência', kicker: 'Ritmo e histórico' };
+labels.analytics = { title: 'Ritmo & Histórico', kicker: 'Consistência e energia' };
 const analyticsSessionKindModel = globalThis.CompassoSessionKindModel;
 
 const analyticsRuntime = {
@@ -232,6 +232,7 @@ function installAnalyticsUi() {
           <div class="analytics-controls"><button data-analytics-period="7">7 dias</button><button data-analytics-period="30" class="active">30 dias</button><button data-analytics-period="90">90 dias</button><button data-analytics-period="all">Tudo</button><select id="analyticsDomain" aria-label="Filtrar domínio"><option value="all">Todos os domínios</option><option value="reading">Leituras</option><option value="study">Estudos</option></select><select id="analyticsCapability" aria-label="Filtrar capacidade"></select></div>
         </section>
         <div class="analytics-kpis" id="analyticsKpis"></div>
+        <section class="analytics-panel" id="analyticsEnergySection"></section>
         <div class="analytics-grid">
           <section class="analytics-panel"><div class="analytics-panel-head"><div><div class="eyebrow">Últimas oito semanas</div><h3>Ritmo semanal</h3><p>Tempo focado e dias ativos por semana.</p></div><span class="analytics-panel-badge" id="analyticsTrendBadge"></span></div><div class="analytics-trend" id="analyticsTrend"></div></section>
           <section class="analytics-panel"><div class="analytics-panel-head"><div><div class="eyebrow">Concentração</div><h3>Itens com mais investimento</h3><p>Ranking pelo tempo efetivo de sessão.</p></div></div><div class="analytics-rank-list" id="analyticsRanking"></div></section>

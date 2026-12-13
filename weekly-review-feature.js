@@ -168,6 +168,9 @@ function installWeeklyReviewUi() {
             <div><div class="eyebrow">Revisão semanal</div><h2 id="weeklyRangeTitle"></h2><p id="weeklyRangeSubtitle"></p><span class="weekly-status" id="weeklyStatus"></span></div>
             <div class="weekly-navigation"><button type="button" data-week-nav="-1">← Semana anterior</button><button type="button" class="current" data-week-current>Semana atual</button><button type="button" id="weeklyNextBtn" data-week-nav="1">Próxima semana →</button></div>
           </section>
+          <details class="weekly-legacy-details" id="weeklyLegacyDetails">
+            <summary>Fechamento detalhado e capacidades (opcional)</summary>
+            <div class="weekly-legacy-body">
           <section class="weekly-panel capability-week-panel" id="weeklyDecisionRegion" tabindex="-1" aria-labelledby="weeklyDecisionHeading"><div class="weekly-panel-head"><div><div class="eyebrow">Decisão principal</div><h3 id="weeklyDecisionHeading">Reflita e escolha a próxima tentativa</h3><p>Evidence e sinais informam sua decisão; nada muda automaticamente.</p></div></div><p class="weekly-decision-error" id="weeklyDecisionError" role="alert" tabindex="-1" hidden></p><div id="weeklyCapabilities" class="weekly-capability-list"></div></section>
           <section class="weekly-panel weekly-closure"><div class="weekly-panel-head"><div><div class="eyebrow">Fechamento</div><h3>Interprete antes de planejar</h3><p>Transforme a decisão de aprendizagem em direção para a próxima semana.</p></div></div>
             <form class="weekly-review-form" id="weeklyReviewForm">
@@ -206,6 +209,8 @@ function installWeeklyReviewUi() {
               <div class="weekly-review-actions"><p>Ao salvar, as prioridades escolhidas também atualizam o bloco <strong>Foco da semana</strong> da visão geral.</p><button class="primary-btn" type="submit">${icon('check')}<span id="weeklySaveLabel">Concluir revisão</span></button></div>
             </form>
           </section>
+            </div>
+          </details>
           <section class="weekly-secondary" aria-labelledby="weeklySecondaryHeading"><div class="weekly-panel-head"><div><div class="eyebrow">Apoio à decisão</div><h3 id="weeklySecondaryHeading">Detalhes da semana</h3><p>Expanda somente o que ajudar sua revisão.</p></div></div>
             <details class="weekly-support" id="weeklyStatsDetails"><summary>Resumo de atividade <span id="weeklyStatsSummary"></span></summary><div class="weekly-support-body"><div class="weekly-stats" id="weeklyStats"></div></div></details>
             <details class="weekly-support" id="weeklyEvidenceDetails"><summary>Evidence da semana <span id="weeklyEvidenceSummary"></span></summary><div class="weekly-support-body"><section class="weekly-panel"><div class="weekly-panel-head"><div><div class="eyebrow">Evidências</div><h3>O que a semana produziu</h3><p>Resultados verificáveis registrados ao encerrar sessões.</p></div><span class="weekly-panel-badge" id="weeklyEvidenceBadge"></span></div><div class="weekly-evidence-list" id="weeklyEvidenceList"></div></section></div></details>
@@ -485,7 +490,7 @@ function weeklyFrictionApply(){
   }catch(error){weeklyFrictionError(error.message,error.field)}
 }
 
-function weeklyOpenDecision(){weeklyReviewRuntime.offset=0;switchView('weekly');renderWeeklyReview();requestAnimationFrame(()=>{const unresolved=[...document.querySelectorAll('#weeklyDecisionRegion [data-weekly-decision]')].find(select=>!select.value);const target=unresolved||document.getElementById('weeklyWins')||document.getElementById('weeklyDecisionRegion')||document.getElementById('weeklyRangeTitle');target?.scrollIntoView?.({block:'nearest'});target?.focus?.()});return true}
+function weeklyOpenDecision(){weeklyReviewRuntime.offset=0;switchView('weekly');renderWeeklyReview();const legacy=document.getElementById('weeklyLegacyDetails');if(legacy)legacy.open=true;requestAnimationFrame(()=>{const unresolved=[...document.querySelectorAll('#weeklyDecisionRegion [data-weekly-decision]')].find(select=>!select.value);const target=unresolved||document.getElementById('weeklyWins')||document.getElementById('weeklyDecisionRegion')||document.getElementById('weeklyRangeTitle');target?.scrollIntoView?.({block:'nearest'});target?.focus?.()});return true}
 
 installWeeklyReviewStyles();
 installWeeklyReviewUi();

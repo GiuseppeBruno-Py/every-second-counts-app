@@ -59,6 +59,76 @@
     }).join('')}<select class="nb-rate-select" data-nb-vol-rate-select="${volumeNumber}" aria-label="Nota detalhada do volume ${volumeNumber}"><option value="0" ${rating === 0 ? 'selected' : ''}>Sem nota</option>${[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(val => `<option value="${val}" ${rating === val ? 'selected' : ''}>★ ${val.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(val) ? 0 : 1 })}</option>`).join('')}</select></div>`;
   }
 
+  function syncStudyTopicsProgress(item) {
+    item.studyTopics = model.normalizeStudyTopics(item.studyTopics);
+    const summary = model.summarizeStudyTopics(item.studyTopics, item.examDate);
+    const metric = metricInfo(item, 'study');
+    if (summary.total > 0 && !metric.hasTarget) {
+      item.progress = summary.percent;
+    }
+    if (item.status === 'planned' && (summary.done > 0 || summary.studyingCount > 0)) {
+      item.status = 'active';
+    }
+    item.updatedAt = new Date().toISOString();
+  }
+
+  function renderStudyTopicsTab(item) {
+    const topics = model.normalizeStudyTopics(item.studyTopics);
+    const summary = model.summarizeStudyTopics(topics, item.examDate);
+    const statusLabelsMap = { pending: 'Pendente', studying: 'Estudando', review: 'Revisar', done: 'Dominado' };
+    const itemErrors = (state.data.errorNotebook || []).filter(e => e.itemId === item.id && e.status !== 'resolved');
+
+    return `
+      <div class="nb-section">
+        <div class="nb-manga-kpis">
+          <div class="nb-kpi"><span>Edital / Tópicos</span><strong>${summary.done}/${summary.total}</strong><small>${summary.total ? `${summary.percent}% dominados` : 'Adicione os módulos do curso ou edital'}</small></div>
+          <div class="nb-kpi"><span>Atenção & Revisão</span><strong>${summary.reviewCount}</strong><small>${itemErrors.length} erro${itemErrors.length === 1 ? '' : 's'} aberto${itemErrors.length === 1 ? '' : 's'} nesta frente</small></div>
+          <div class="nb-kpi"><span>Data da prova / prazo</span><strong>${summary.examLabel ? esc(summary.examLabel) : 'Sem prazo'}</strong><small><input type="date" id="nbExamDateInput" class="nb-exam-date-input" value="${esc(item.examDate || '')}" aria-label="Data da prova ou certificação" /></small></div>
+        </div>
+
+        <form class="nb-topic-form" id="nbAddTopicForm">
+          <input id="nbTopicTitle" type="text" maxlength="180" required placeholder="Novo tópico ou módulo (ex.: A1 · Engenharia de Prompts, Lakehouse…)" />
+          <input id="nbTopicModule" type="text" maxlength="80" placeholder="Bloco / seção (opcional)" />
+          <button type="submit" class="primary-btn">${iconSvg('plus')}Adicionar</button>
+        </form>
+
+        <details class="nb-kindle-box">
+          <summary>Colar edital ou roadmap completo (1 tópico por linha)</summary>
+          <form class="nb-kindle-form" id="nbBulkTopicsForm">
+            <p>Cole módulos ou itens de edital — linhas iniciadas com <code># Módulo</code> agrupam os tópicos seguintes automaticamente.</p>
+            <textarea id="nbBulkTopicsInput" rows="4" placeholder="# Módulo 1&#10;- Fundamentos e arquitetura&#10;- Pipeline de ingestão&#10;# Módulo 2&#10;- Governança e testes"></textarea>
+            <div class="nb-toolbar-actions">
+              <button type="submit" class="secondary-btn">Importar tópicos</button>
+            </div>
+          </form>
+        </details>
+
+        ${topics.length ? `
+          <div class="nb-topics-list">
+            ${topics.map(t => `
+              <article class="nb-topic-row is-${t.status}" data-nb-topic="${esc(t.id)}">
+                <button type="button" class="nb-topic-status is-${t.status}" data-nb-topic-cycle="${esc(t.id)}" title="Clique para alternar status">${statusLabelsMap[t.status]}</button>
+                <div class="nb-topic-copy">
+                  <strong>${esc(t.title)}</strong>
+                  ${t.module ? `<span>${esc(t.module)}</span>` : ''}
+                </div>
+                <div class="nb-topic-actions">
+                  <button type="button" class="quiet-btn" data-nb-topic-today="${esc(t.id)}" title="Enviar tópico para Hoje">→ Hoje</button>
+                  <button type="button" class="nb-icon-quiet" data-nb-topic-delete="${esc(t.id)}" aria-label="Remover tópico">${iconSvg('x')}</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="nb-empty">
+            <strong>Nenhum tópico no edital ainda</strong>
+            <p>Adicione tópicos acima ou cole o roadmap inteiro (ex.: A0–A11, módulos da DP-750) para acompanhar o avanço e marcar o que precisa revisar.</p>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
   function renderVolumesTab(item) {
     const volumes = model.normalizeVolumes(item.volumes);
     const summary = model.summarizeManga(volumes, item.totalVolumes);
@@ -306,8 +376,10 @@
     const metric = metricInfo(item, nbState.domain);
     const manga = isManga(item);
     const summary = manga ? model.summarizeManga(item.volumes, item.totalVolumes) : null;
+    const studyTopicsSummary = nbState.domain === 'study' ? model.summarizeStudyTopics(item.studyTopics, item.examDate) : null;
     const tabs = [
       ...(manga ? [{ id: 'volumes', label: `Volumes (${summary.readCount}${item.totalVolumes ? `/${item.totalVolumes}` : ''})` }] : []),
+      ...(nbState.domain === 'study' ? [{ id: 'topics', label: `Edital & Tópicos (${studyTopicsSummary.done}/${studyTopicsSummary.total})` }] : []),
       { id: 'overview', label: 'Visão & Progresso' },
       { id: 'highlights', label: `Grifos & Notas (${model.normalizeHighlights(item.highlights).length})` },
       ...(nbState.domain === 'reading' ? [{ id: 'synthesis', label: 'Síntese' }] : []),
@@ -317,6 +389,7 @@
 
     let bodyHtml = '';
     if (nbState.tab === 'volumes' && manga) bodyHtml = renderVolumesTab(item);
+    else if (nbState.tab === 'topics' && nbState.domain === 'study') bodyHtml = renderStudyTopicsTab(item);
     else if (nbState.tab === 'highlights') bodyHtml = renderHighlightsTab(item);
     else if (nbState.tab === 'synthesis' && nbState.domain === 'reading') bodyHtml = renderSynthesisTab(item);
     else if (nbState.tab === 'recall') bodyHtml = renderErrorsFeynmanTab(item);
@@ -360,7 +433,7 @@
     if (!item) return;
     nbState.domain = domain;
     nbState.itemId = itemId;
-    nbState.tab = initialTab || (isManga(item, domain) ? 'volumes' : 'overview');
+    nbState.tab = initialTab || (isManga(item, domain) ? 'volumes' : domain === 'study' ? 'topics' : 'overview');
     renderNotebook();
     const dialog = document.getElementById('itemNotebookDialog');
     if (dialog && !dialog.open) dialog.showModal();
@@ -444,6 +517,51 @@
       if (event.target.closest('[data-nb-edit]')) {
         dialog.close();
         openDialog(nbState.domain, item.id);
+        return;
+      }
+
+      const topicCycleBtn = event.target.closest('[data-nb-topic-cycle]');
+      if (topicCycleBtn) {
+        const topicId = topicCycleBtn.dataset.nbTopicCycle;
+        const topics = model.normalizeStudyTopics(item.studyTopics);
+        const target = topics.find(t => t.id === topicId);
+        if (target) {
+          const order = model.STUDY_TOPIC_STATUSES;
+          target.status = order[(order.indexOf(target.status) + 1) % order.length];
+          target.updatedAt = new Date().toISOString();
+          item.studyTopics = topics;
+          syncStudyTopicsProgress(item);
+          saveData(`Tópico atualizado: ${target.title}`);
+          renderNotebook();
+        }
+        return;
+      }
+
+      const topicTodayBtn = event.target.closest('[data-nb-topic-today]');
+      if (topicTodayBtn && typeof todayPlan === 'function') {
+        const topicId = topicTodayBtn.dataset.nbTopicToday;
+        const topics = model.normalizeStudyTopics(item.studyTopics);
+        const target = topics.find(t => t.id === topicId);
+        if (target) {
+          const plan = todayPlan();
+          const label = `Estudar: ${target.title}`;
+          if (!plan.items.some(x => x.type === 'custom' && x.title === label)) {
+            plan.items.push({ id: `act${Date.now()}`, type: 'custom', title: label, domain: 'study', itemId: item.id, completedAt: null });
+            saveData('Tópico enviado para o plano de Hoje');
+          } else {
+            showToast('Este tópico já está no plano de Hoje.');
+          }
+        }
+        return;
+      }
+
+      const topicDelBtn = event.target.closest('[data-nb-topic-delete]');
+      if (topicDelBtn) {
+        const topicId = topicDelBtn.dataset.nbTopicDelete;
+        item.studyTopics = model.normalizeStudyTopics(item.studyTopics).filter(t => t.id !== topicId);
+        syncStudyTopicsProgress(item);
+        saveData('Tópico removido');
+        renderNotebook();
         return;
       }
 
@@ -630,6 +748,14 @@
         return;
       }
 
+      if (event.target.id === 'nbExamDateInput') {
+        item.examDate = event.target.value || '';
+        item.updatedAt = new Date().toISOString();
+        saveData(item.examDate ? `Data da prova salva: ${item.examDate}` : 'Data da prova removida');
+        renderNotebook();
+        return;
+      }
+
       if (event.target.id === 'nbKindleFile') {
         const file = event.target.files?.[0];
         if (!file) return;
@@ -663,6 +789,38 @@
       if (!dialog?.open) return;
       const item = getItem();
       if (!item) return;
+
+      if (event.target.id === 'nbAddTopicForm') {
+        event.preventDefault();
+        const title = document.getElementById('nbTopicTitle')?.value.trim() || '';
+        const mod = document.getElementById('nbTopicModule')?.value.trim() || '';
+        if (!title) return;
+        const current = model.normalizeStudyTopics(item.studyTopics);
+        current.push({ id: `top${Date.now()}`, title, module: mod, status: 'pending', nextReviewAt: null, notes: '', updatedAt: new Date().toISOString() });
+        item.studyTopics = current;
+        syncStudyTopicsProgress(item);
+        saveData('Tópico adicionado ao edital');
+        renderNotebook();
+        return;
+      }
+
+      if (event.target.id === 'nbBulkTopicsForm') {
+        event.preventDefault();
+        const raw = document.getElementById('nbBulkTopicsInput')?.value || '';
+        const parsed = model.parseTopicsBulk(raw);
+        if (!parsed.length) {
+          showToast('Cole pelo menos um tópico (1 por linha).');
+          return;
+        }
+        const current = model.normalizeStudyTopics(item.studyTopics);
+        const existingTitles = new Set(current.map(t => t.title.toLowerCase()));
+        const uniqueNew = parsed.filter(t => !existingTitles.has(t.title.toLowerCase()));
+        item.studyTopics = [...current, ...uniqueNew];
+        syncStudyTopicsProgress(item);
+        saveData(`${uniqueNew.length} tópico(s) importado(s)`);
+        renderNotebook();
+        return;
+      }
 
       if (event.target.id === 'nbAddVolumeForm') {
         event.preventDefault();
