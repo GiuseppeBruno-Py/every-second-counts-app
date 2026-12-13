@@ -96,11 +96,11 @@ function renderEnergyMap() {
 const openSessionStartWithoutEnergy = openSessionStart;
 openSessionStart = function(domain,itemId){ energyResetChoices('before'); openSessionStartWithoutEnergy(domain,itemId); };
 const createSessionWithoutEnergy = createSession;
-createSession = function(){ createSessionWithoutEnergy(); const session=sessionActive(); if(session){energyCreateForSession(session); if(energyRuntime.before) saveData('Sessão iniciada com check-in de energia');} };
+createSession = async function(...args){ const result = await createSessionWithoutEnergy(...args); const session=sessionActive(); if(session && energyRuntime.before){energyCreateForSession(session); await saveData('Sessão iniciada com check-in de energia');} return result; };
 const openSessionFinishWithoutEnergy = openSessionFinish;
-openSessionFinish = function(){ energyResetChoices('after'); energyResetChoices('difficulty'); openSessionFinishWithoutEnergy(); };
+openSessionFinish = function(...args){ energyResetChoices('after'); energyResetChoices('difficulty'); return openSessionFinishWithoutEnergy(...args); };
 const finishSessionWithoutEnergy = finishSession;
-finishSession = function(){ const session=sessionActive(); if(!session)return; finishSessionWithoutEnergy(); if(session.status==='completed'){energyFinishForSession(session); if(energyRuntime.after||energyRuntime.difficulty) saveData('Sessão e energia registradas');} };
+finishSession = async function(...args){ return await finishSessionWithoutEnergy(...args); };
 
 function renderTodayEnergyQuick() {
   const strip = document.getElementById('todayEnergyQuick');

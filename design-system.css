@@ -2471,14 +2471,14 @@ html[data-visual-system="notebook"] .sidebar .brand span { color: var(--muted); 
 html[data-visual-system="notebook"] .sidebar .sidebar-card .eyebrow { color: var(--muted); font-size: .875rem; letter-spacing: .04em; }
 html[data-visual-system="notebook"] .mobile-brand { align-items: center; gap: 6px; }
 html[data-visual-system="notebook"] .mobile-brand img { vertical-align: middle; }
-html[data-visual-system="notebook"] :is([data-ds-role="primary"], .ux-execute) {
+html[data-visual-system="notebook"] :is([data-ds-role="primary"], .primary-btn, .ux-execute) {
   background: var(--brand) !important; color: var(--on-brand) !important; border-color: var(--brand) !important;
 }
 html[data-visual-system="notebook"] #iaExecuteBtn {
   background: var(--brand) !important; color: var(--on-brand) !important; border-color: var(--brand) !important;
 }
 html[data-visual-system="notebook"] #iaExecuteBtn:hover,
-html[data-visual-system="notebook"] :is([data-ds-role="primary"], .ux-execute):hover {
+html[data-visual-system="notebook"] :is([data-ds-role="primary"], .primary-btn, .ux-execute):hover {
   background: var(--brand-hover) !important; border-color: var(--brand-hover) !important;
 }
 html[data-visual-system="notebook"] #captureGlobalBtn {
@@ -2491,7 +2491,7 @@ html[data-visual-system="notebook"] #energyMapBtn:hover {
 html[data-visual-system="notebook"] .top-actions svg { width: 17px; height: 17px; }
 html[data-visual-system="notebook"] select { line-height: 1.25; padding-block: 0; }
 html[data-visual-system="notebook"] :is([data-ds-role="primary"], .primary-btn, .ux-execute, #iaExecuteBtn) svg {
-  color: currentColor !important;
+  color: var(--on-brand) !important;
 }
 html[data-visual-system="notebook"] .ux-execution-body > label.ux-empty { display: grid; gap: .5rem; text-align: left; }
 html[data-visual-system="notebook"] .ux-execution-option .mark { background: var(--surface-inset); color: var(--violet); }
@@ -2759,6 +2759,16 @@ html[data-visual-system="notebook"] .cmd-palette-foot {
   background: var(--canvas);
   color: var(--muted);
   font-size: .78rem;
+}
+@media (max-width: 1100px) {
+  html[data-visual-system="notebook"] .cmd-trigger {
+    justify-content: center;
+    padding: 0;
+  }
+  html[data-visual-system="notebook"] .cmd-trigger span,
+  html[data-visual-system="notebook"] .cmd-trigger kbd {
+    display: none;
+  }
 }
 @media (max-width: 760px) {
   html[data-visual-system="notebook"] .cmd-trigger { display: none; }
@@ -3639,6 +3649,246 @@ html[data-visual-system="notebook"] .nb-mini-form textarea {
 }
 @media (max-width: 960px) {
   html[data-visual-system="notebook"] .ar-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fase 4 · Orçamento diário (Sunsama), Revisão semanal calma em 3 passos e saneamento dark mode */
+html[data-visual-system="notebook"] .today-workload {
+  display: grid;
+  gap: .55rem;
+  padding: .85rem 1rem;
+  margin-bottom: .9rem;
+  border-radius: .85rem;
+  border: 1px solid var(--border-subtle, var(--line));
+  background: var(--canvas);
+}
+html[data-visual-system="notebook"] .today-workload[data-tone="overloaded"] {
+  border-color: var(--violet);
+}
+html[data-visual-system="notebook"] .today-workload-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+html[data-visual-system="notebook"] .today-workload-copy {
+  display: grid;
+  gap: .15rem;
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+html[data-visual-system="notebook"] .today-workload-copy strong {
+  font-size: .92rem;
+  color: var(--ink);
+}
+html[data-visual-system="notebook"] .today-workload[data-tone="overloaded"] .today-workload-copy strong {
+  color: var(--violet);
+}
+html[data-visual-system="notebook"] .today-workload-copy span {
+  font-size: .82rem;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .today-workload-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+html[data-visual-system="notebook"] .today-workload-cap span {
+  white-space: nowrap;
+}
+html[data-visual-system="notebook"] .today-workload-cap select {
+  min-height: 34px !important;
+  height: 34px;
+  padding: 0 .6rem;
+  border-radius: .55rem;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-size: .84rem !important;
+}
+html[data-visual-system="notebook"] .today-workload-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-inset);
+  overflow: hidden;
+}
+html[data-visual-system="notebook"] .today-workload-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  transition: width .25s ease;
+}
+html[data-visual-system="notebook"] .today-workload[data-tone="overloaded"] .today-workload-track > span {
+  background: var(--violet);
+}
+
+html[data-visual-system="notebook"] .calm-weekly {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border-subtle, var(--line));
+  background: var(--surface);
+  display: grid;
+  gap: 1rem;
+}
+html[data-visual-system="notebook"] .cw-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .85rem;
+}
+html[data-visual-system="notebook"] .cw-head h3 {
+  margin: .2rem 0 0;
+}
+html[data-visual-system="notebook"] .cw-stepper {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+html[data-visual-system="notebook"] .cw-step-btn {
+  min-height: 38px !important;
+  padding: 0 .85rem;
+  border-radius: .65rem !important;
+  border: 1px solid var(--border-subtle, var(--line)) !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: .85rem !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+html[data-visual-system="notebook"] .cw-step-btn.active {
+  background: var(--brand-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  font-weight: 700;
+}
+html[data-visual-system="notebook"] .cw-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+html[data-visual-system="notebook"] .cw-kpi {
+  padding: .9rem;
+  border-radius: .85rem;
+  border: 1px solid var(--border-subtle, var(--line));
+  background: var(--canvas);
+  display: grid;
+  gap: .2rem;
+}
+html[data-visual-system="notebook"] .cw-kpi span {
+  font-size: .76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .cw-kpi strong {
+  font: 600 1.35rem/1.2 Georgia, serif;
+  color: var(--ink);
+}
+html[data-visual-system="notebook"] .cw-kpi small {
+  font-size: .8rem;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .cw-unfinished-list {
+  display: grid;
+  gap: .6rem;
+}
+html[data-visual-system="notebook"] .cw-unfinished-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: .8rem 1rem;
+  border-radius: .8rem;
+  border: 1px solid var(--border-subtle, var(--line));
+  background: var(--canvas);
+}
+html[data-visual-system="notebook"] .cw-unfinished-row strong {
+  display: block;
+  color: var(--ink);
+  font-size: .92rem;
+}
+html[data-visual-system="notebook"] .cw-unfinished-row span {
+  font-size: .8rem;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .cw-close-form {
+  display: grid;
+  gap: .9rem;
+}
+html[data-visual-system="notebook"] .cw-close-form label {
+  display: grid;
+  gap: .4rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+html[data-visual-system="notebook"] .cw-close-form textarea,
+html[data-visual-system="notebook"] .cw-close-form select {
+  width: 100%;
+  padding: .6rem .8rem;
+  border-radius: .65rem;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  color: var(--ink);
+}
+html[data-visual-system="notebook"] .cw-priorities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+}
+html[data-visual-system="notebook"] .cw-step-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: .85rem;
+}
+html[data-visual-system="notebook"] .cw-hint,
+html[data-visual-system="notebook"] .cw-empty {
+  font-size: .875rem;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .cw-empty {
+  padding: 1.1rem;
+  border-radius: .8rem;
+  border: 1px dashed var(--line);
+  text-align: center;
+}
+/* Saneamento dark-mode de controles legados injetados em runtime */
+html[data-visual-system="notebook"][data-theme="dark"] :is(
+  .context-learning-fields select,
+  .context-learning-fields textarea,
+  .context-rag-form input,
+  .context-rag-form select,
+  .planb-dialog input,
+  .planb-dialog textarea,
+  .planb-dialog select
+) {
+  background: var(--surface-strong) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+html[data-visual-system="notebook"][data-theme="dark"] .context-evaluation-metrics span {
+  background: var(--surface-inset) !important;
+  color: var(--ink) !important;
+}
+@media (max-width: 760px) {
+  html[data-visual-system="notebook"] .cw-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-visual-system="notebook"] .cw-priorities {
     grid-template-columns: 1fr;
   }
 }

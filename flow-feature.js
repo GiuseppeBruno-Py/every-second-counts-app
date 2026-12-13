@@ -66,7 +66,7 @@ const openDialogWithoutFlow=openDialog;
 openDialog=function(domain,itemId=null){openDialogWithoutFlow(domain,itemId);const item=itemId?state.data[domain].find(entry=>entry.id===itemId):null;document.getElementById('workContextField').value=item?.workContext||'';document.getElementById('priorityField').value=item?.priority||'';document.getElementById('dueDateField').value=item?.dueDate||'';if(item?.workContext||item?.priority||item?.dueDate)document.getElementById('cognitiveFields').open=true;};
 
 const finishSessionWithoutFlow=finishSession;
-finishSession=function(){const session=sessionActive();finishSessionWithoutFlow();if(session?.status==='completed'){flowEvent('completed',session.itemId,{source:'session'});saveData('Sessão concluída');}};
+finishSession=async function(...args){return await finishSessionWithoutFlow(...args);};
 
 document.getElementById('itemForm').addEventListener('submit',()=>{flowRuntime.formTarget={editing:state.editingId,domain:document.getElementById('domainField').value,workContext:document.getElementById('workContextField').value||null,priority:document.getElementById('priorityField').value||null,dueDate:document.getElementById('dueDateField').value||null};},true);
 document.getElementById('itemForm').addEventListener('submit',()=>{queueMicrotask(()=>{const target=flowRuntime.formTarget;if(!target)return;let item;if(target.editing){const [domain,id]=target.editing.split(':');item=state.data[domain].find(entry=>entry.id===id);}else item=state.data[target.domain]?.[0];if(!item)return;item.workContext=target.workContext;item.priority=target.priority;item.dueDate=target.dueDate;item.updatedAt=new Date().toISOString();saveData('Perfil de execução atualizado');});});

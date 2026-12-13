@@ -7,6 +7,7 @@
     ['design-system-model.js','/* Compasso · Contrato declarativo do design system'],
     ['item-notebook-model.js','CompassoItemNotebookModel'],
     ['active-review-model.js','CompassoActiveReviewModel'],
+    ['calm-rituals-model.js','CompassoCalmRitualsModel'],
     ['learning-outcome-model.js','CompassoLearningOutcomeModel'],
     ['capability-context-model.js','CompassoCapabilityContextModel'],
     ['behavioral-experiment-model.js','CompassoBehavioralExperimentModel'],
@@ -35,6 +36,7 @@
     ['outcomes-feature.js','/* Compasso · Planejado vs. realizado e síntese orientada de livros'],
     ['item-notebook-feature.js','/* Compasso · Caderno Unificado do Item'],
     ['active-review-feature.js','/* Compasso · Revisão Leve'],
+    ['calm-rituals-feature.js','/* Compasso · Rituais Calmos'],
     ['drive-sync-feature.js','/* Compasso · OAuth Google Drive e base de sincronização'],
     ['drive-reconcile-feature.js','/* Compasso · Conciliacao visual do Google Drive'],
     ['weekly-friction-model.js','CompassoWeeklyFrictionModel'],
@@ -65,9 +67,9 @@
     ['design-system-feature.js','/* Compasso · Comportamento acessível do design system']
   ];
   const browserJourneyModules=new Set([
-    'state-foundation.js','feature-runtime.js','app-services.js','design-system-model.js','item-notebook-model.js','active-review-model.js','learning-outcome-model.js','capability-context-model.js','today-feature.js','session-timer-model.js','history-evidence-model.js','session-kind-model.js',
+    'state-foundation.js','feature-runtime.js','app-services.js','design-system-model.js','item-notebook-model.js','active-review-model.js','calm-rituals-model.js','learning-outcome-model.js','capability-context-model.js','today-feature.js','session-timer-model.js','history-evidence-model.js','session-kind-model.js',
     'contingency-model.js','deep-work-model.js','ritual-model.js','execution-session-model.js','execution-session-feature.js','sessions-feature.js','goal-links-feature.js',
-    'contingency-feature.js','deep-work-feature.js','session-companion-feature.js','ritual-feature.js','evidence-feature.js','recall-feature.js','weakness-feature.js','outcomes-feature.js','item-notebook-feature.js','active-review-feature.js',
+    'contingency-feature.js','deep-work-feature.js','session-companion-feature.js','ritual-feature.js','evidence-feature.js','recall-feature.js','weakness-feature.js','outcomes-feature.js','item-notebook-feature.js','active-review-feature.js','calm-rituals-feature.js',
     'weekly-friction-model.js','weekly-review-feature.js','weekly-plan-model.js','weekly-plan-feature.js','analytics-feature.js','history-edit-feature.js','capture-model.js','capture-feature.js','journal-model.js','journal-feature.js','learning-outcome-feature.js','behavioral-experiment-model.js','behavioral-experiment-feature.js',
     'ux-consolidation-model.js','ux-consolidation-feature.js','information-architecture-model.js','information-architecture-feature.js','command-palette-feature.js','design-system-feature.js'
   ]);
@@ -104,7 +106,7 @@
   ];
   const api = Object.freeze({
     version:1,
-    cacheName:'compasso-pages-v104',
+    cacheName:'compasso-pages-v105',
     cachePrefix,
     isOwnedCacheName,
     composition,
