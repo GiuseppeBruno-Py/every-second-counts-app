@@ -248,7 +248,13 @@ function graphRenderInspector() {
     return `<button type="button" class="graph-relation-button" data-graph-focus="${escapeHtml(targetKey)}"><b>${escapeHtml(target.title)}</b><span>${escapeHtml([...labels].join(' · '))}</span></button>`;
   }).join('');
 
-  inspector.innerHTML = `<span class="graph-inspector-type" style="color:${meta.color};background:${meta.soft}">${escapeHtml(meta.label)}</span><h3>${escapeHtml(entry.title)}</h3><p class="graph-inspector-definition">${escapeHtml(entry.definition)}</p>${entry.supporting ? `<p class="graph-inspector-supporting">${escapeHtml(entry.supporting)}</p>` : ''}<div class="graph-inspector-meta"><div><span>Contexto</span><strong>${escapeHtml(entry.detail)}</strong></div><div><span>Estado</span><strong>${escapeHtml(entry.status)}</strong></div><div><span>Conexões visíveis</span><strong>${node.degree}</strong></div></div><div class="graph-inspector-relations"><strong>Relações diretas</strong>${relationButtons || '<span class="dictionary-isolated">Nenhuma relação visível com o filtro atual.</span>'}</div><button type="button" class="primary-btn graph-open-button" data-graph-open="${escapeHtml(graphOpenValue(entry))}">Abrir origem</button>`;
+  const isFront = ['reading', 'study', 'goal'].includes(entry.section) && entry.itemId;
+  const frontItem = isFront ? state.data[entry.section]?.find(x => x.id === entry.itemId) : null;
+  const hlCount = Array.isArray(frontItem?.highlights) ? frontItem.highlights.length : 0;
+  const errCount = isFront ? (state.data.errorNotebook || []).filter(e => e.itemId === entry.itemId && e.status !== 'resolved').length : 0;
+  const notebookBtn = isFront ? `<button type="button" class="primary-btn graph-open-button" data-open-notebook="${escapeHtml(entry.section)}:${escapeHtml(entry.itemId)}">Abrir caderno${hlCount ? ` (${hlCount} grifos)` : ''}${errCount ? ` · ${errCount} erro(s)` : ''}</button>` : '';
+
+  inspector.innerHTML = `<span class="graph-inspector-type" style="color:${meta.color};background:${meta.soft}">${escapeHtml(meta.label)}</span><h3>${escapeHtml(entry.title)}</h3><p class="graph-inspector-definition">${escapeHtml(entry.definition)}</p>${entry.supporting ? `<p class="graph-inspector-supporting">${escapeHtml(entry.supporting)}</p>` : ''}<div class="graph-inspector-meta"><div><span>Contexto</span><strong>${escapeHtml(entry.detail)}</strong></div><div><span>Estado</span><strong>${escapeHtml(entry.status)}</strong></div><div><span>Conexões visíveis</span><strong>${node.degree}</strong></div></div><div class="graph-inspector-relations"><strong>Relações diretas</strong>${relationButtons || '<span class="dictionary-isolated">Nenhuma relação visível com o filtro atual.</span>'}</div>${notebookBtn}<button type="button" class="${isFront ? 'secondary-btn' : 'primary-btn'} graph-open-button" data-graph-open="${escapeHtml(graphOpenValue(entry))}">Abrir origem</button>`;
 }
 
 function graphCreateSvgNode(node) {

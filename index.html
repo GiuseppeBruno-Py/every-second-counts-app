@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#f6f7f4" />
+  <meta name="theme-color" content="#f7f7f5" />
   <meta name="application-name" content="Compasso" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,8 +21,6 @@
   <script src="./app-manifest.js" data-compasso-support="manifest"></script>
   <script src="./bootstrap-diagnostics.js" data-compasso-support="bootstrap"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
-
     :root {
       --canvas: #f3f2ee;
       --surface: #fbfaf7;
@@ -378,7 +376,7 @@
     .menu button, .menu label { width: 100%; border: 0; background: transparent; border-radius: 8px; padding: 9px 10px; text-align: left; cursor: pointer; font-size: 11px; display: flex; align-items: center; gap: 9px; }
     .menu button:hover, .menu label:hover { background: #f4f3ef; }
     .menu svg { width: 15px; height: 15px; color: var(--muted); }
-    .menu input { display: none; }
+    .menu input[type="file"] { display: none; }
     .menu-version { border-top: 1px solid #eceae4; margin-top: 5px; padding: 9px 10px 4px; color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .1em; }
     .toast { position: fixed; right: 32px; bottom: 28px; background: #292925; color: #fff; border-radius: 11px; padding: 12px 15px; font-size: 11px; z-index: 100; transform: translateY(20px); opacity: 0; pointer-events: none; transition: .25s ease; box-shadow: var(--shadow); }
     .toast.show { transform: none; opacity: 1; }
@@ -464,37 +462,41 @@
     </form>
   </dialog>
   <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-    <symbol id="i-compasso-today" viewBox="0 0 24 24"><path d="M6 3h10l3 3v14H6V3Zm10 0v4h3M3 6h3m-3 5h3m-3 5h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 16 6-7-1 8-5-1Z" fill="var(--icon-accent, currentColor)"/></symbol>
-    <symbol id="i-compasso-fronts" viewBox="0 0 24 24"><path d="M4 8V6h4V3h8v3h4v14H4V8Zm0 0h16M8 8v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8v6l2-1 2 1V8" fill="var(--icon-accent, currentColor)"/><path d="M11 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
-    <symbol id="i-compasso-journal" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6V3Zm3 0v18M3 6h3m-3 6h3m-3 6h3M12 13h5m-5 4h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 3v6l2-1 2 1V3" fill="var(--icon-accent, currentColor)"/></symbol>
-    <symbol id="i-compasso-review" viewBox="0 0 24 24"><path d="M19 8a8.5 8.5 0 1 0 1 7M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10c2-.5 3 0 5 1 2-1 3-1.5 5-1v6c-2-.5-3 0-5 1-2-1-3-1.5-5-1v-6Zm5 1v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="1.7" fill="var(--icon-accent, currentColor)"/></symbol>
-    <symbol id="i-compass" viewBox="0 0 24 24"><path d="M16.5 5c-2.7-1.9-7-1.5-9.5 1C4 9 4 14 7 17c2.5 2.5 7 3 10 .5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m10 11 7-6-2.5 8-4.5-2Z" fill="var(--icon-accent, currentColor)"/><path d="M8 13c2-.5 3 0 5 1 2-1 3-1.5 5-1v5c-2-.5-3 0-5 1-2-1-3-1.5-5-1v-5Zm5 1v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
-    <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 10 8-6 8 6v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1 6 0 9 2 3-2 6-3 9-2v14c-3-1-6 0-9 2-3-2-6-3-9-2V5Zm9 2v14M6 10l3 1m-3 4 3 1m6-5 3-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 4.5v5l1.5-.7 1.5-.3V4.5" fill="var(--icon-accent, currentColor)"/></symbol>
-    <symbol id="i-study" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6V3Zm9 0v5h4M3 6h3m-3 5h3m-3 5h3M10 16h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2-4 3 4m-4-.8h3" fill="none" stroke="var(--icon-accent, currentColor)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-target" viewBox="0 0 24 24"><path d="M4 20v-5h5v-5h5V5h6M4 20h16M17 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="15" r="1.8" fill="var(--icon-accent, currentColor)"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 13.5v-3l-2-.6a7 7 0 0 0-.7-1.7l1-1.9-2.1-2.1-1.9 1a7 7 0 0 0-1.7-.7L11 2.5H8l-.6 2a7 7 0 0 0-1.7.7l-1.9-1-2.1 2.1 1 1.9A7 7 0 0 0 2 9.9l-2 .6v3l2 .6a7 7 0 0 0 .7 1.7l-1 1.9 2.1 2.1 1.9-1a7 7 0 0 0 1.7.7l.6 2h3l.6-2a7 7 0 0 0 1.7-.7l1.9 1 2.1-2.1-1-1.9a7 7 0 0 0 .7-1.7l2-.6Z" transform="translate(2.5 0) scale(.8)" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m0-12L8 7m4-4 4 4M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15V3m0 12-4-4m4 4 4-4M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 7h4V3M5.5 6.5A8 8 0 1 1 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v5m10-5v5M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m13 2-1.3 7H6l5 3-1.4 10 8.4-12h-5l0-8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 5A3.5 3.5 0 0 0 6 8.5v.2A3 3 0 0 0 4 14a3 3 0 0 0 3 4h2.5V5Zm5 0A3.5 3.5 0 0 1 18 8.5v.2a3 3 0 0 1 2 5.3 3 3 0 0 1-3 4h-2.5V5ZM9.5 9H8m6.5 3H17m-7.5 2H8m6.5-5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7V4h6v3M3 12h18m-11 0v2h4v-2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14 5c2.2-2.2 5-2 5-2s.2 2.8-2 5l-5 5-4-4 6-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8 9-3 1-2 3 5 1m4-1 1 5-3 2-1-4m-3 0-2 4 4-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-language" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2c0 5-2 8-5 10m3-5c1 2 3 4 5 5m3-7 5 12m-1.5-4h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m3-7c1-1.2 2-2.5 2-4.5a7 7 0 1 0-14 0C5 11.5 6 13 7 14c.7.7 1 1.5 1 2h8c0-.5.3-1.3 1-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6V3Zm3 0v18M3 6h3m-3 6h3m-3 6h3M12 13h5m-5 4h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 3v6l2-1 2 1V3" fill="var(--icon-accent, currentColor)"/></symbol>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-8 9H5a4 4 0 0 1 0-8h3m8 0h3a4 4 0 0 1 0 8h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4v16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <!-- Compasso · Família Duotone Suave (grid 24px, traço 1.65px uniforme) -->
+    <symbol id="i-compasso-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-compasso-fronts" viewBox="0 0 24 24"><rect x="4" y="4" width="4.5" height="16" rx="1.2" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><rect x="10.5" y="7" width="4.5" height="13" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="m17 6 3 14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-compasso-journal" viewBox="0 0 24 24"><path d="M16.5 4a2.1 2.1 0 0 1 3 3L9.5 17l-4 1 1-4L16.5 4Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M4 20.5h16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-compasso-review" viewBox="0 0 24 24"><rect x="4" y="7" width="13.5" height="12" rx="2.2" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><path d="M8 4.5h9.5A2.5 2.5 0 0 1 20 7v8.5M8 12.5h5.5M8 15.5h3.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.65"/><polygon points="15.8 8.2 13.6 13.6 8.2 15.8 10.4 10.4 15.8 8.2" fill="var(--icon-accent, currentColor)"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4V15h-5v5.5h-4A1.5 1.5 0 0 1 4 19v-8.5Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4.5 5v13c3-.5 5.5 0 7.5 1.5m0-13C14 5 16.5 4.5 19.5 5v13c-3-.5-5.5 0-7.5 1.5m0-13v13" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-study" viewBox="0 0 24 24"><path d="M12 4.5 3 9l9 4.5L21 9l-9-4.5Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M6.5 11.2V16c0 1.6 2.5 2.8 5.5 2.8s5.5-1.2 5.5-2.8v-4.8" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.65"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.65"/><circle cx="12" cy="12" r="1.6" fill="var(--icon-accent, currentColor)"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.8c0-.9 1-1.5 1.8-1l9.5 6.2c.7.4.7 1.6 0 2l-9.5 6.2c-.8.5-1.8-.1-1.8-1V5.8Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3.5 12.5h3.2l2.3-5.5 3.3 10 2.4-6 1.8 1.5h4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-capture" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.65"/><path d="M12 8.5v7M8.5 12h7" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.65"/><path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><path d="M12 3.5v2M12 18.5v2M5.9 5.9l1.4 1.4M16.7 16.7l1.4 1.4M3.5 12h2M18.5 12h2M5.9 18.1l1.4-1.4M16.7 7.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.95"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M5 14v5a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-5" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 4v11m0-11-3.5 3.5M12 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M5 14v5a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-5" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15V4m0 11-3.5-3.5M12 15l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 8h4.5V3.5M5.3 7.5A8 8 0 1 1 4.2 14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.2" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.65"/><path d="M8 3.5v3.5M16 3.5v3.5M4 10h16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7.5-4.5 4.5 4.5 4.5m7-9 4.5 4.5-4.5 4.5m-2-11.5-3 14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M4 17 9.5 11.5l3.5 3.5L20 7.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7.5H20V12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><circle cx="6" cy="17.5" r="2.3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><circle cx="18" cy="17.5" r="2.3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><path d="M10.9 7.6 7.1 15.4M13.1 7.6l3.8 7.8M8.3 17.5h7.4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2.2" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.65"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M3.5 12h17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14.5 4.5c2.2-1 4.5-.8 5-.3s.7 2.8-.3 5L14 14.5l-4.5-4.5 5-5.5Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="m9.5 10-3 1-1.5 3 4.5.5m4.5 0 .5 4.5 3-1.5 1-3" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-language" viewBox="0 0 24 24"><path d="M4.5 5.5h8.5M8.8 3.5v2c0 4.8-1.8 7.6-4.8 9.5m3-4.8c1 1.8 2.8 3.6 4.8 4.8m2.7-6.5 5 11.5m-1.4-3.8h-6.8" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M9.5 18h5m-4 2.5h3M15.8 14.2c1-1 1.7-2.4 1.7-4.2a5.5 5.5 0 1 0-11 0c0 1.8.7 3.2 1.7 4.2.5.5.8 1.2.8 1.8h6c0-.6.3-1.3.8-1.8Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M14.5 3.5V8H19M8.5 12.5h7M8.5 16h4.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><circle cx="6" cy="17.5" r="2.3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><circle cx="18" cy="17.5" r="2.3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><path d="M10.9 7.6 7.1 15.4M13.1 7.6l3.8 7.8M8.3 17.5h7.4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+    <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.65"/><path d="M12 4.5v15" fill="none" stroke="currentColor" stroke-width="1.65"/></symbol>
   </svg>
 
   <div class="app-shell" hidden inert aria-hidden="true">
@@ -503,7 +505,7 @@
         <div class="brand-mark"><img src="./compasso-icon.svg" width="44" height="44" alt="" /></div>
         <div><strong>compasso.</strong><span>Conhecimento com direção</span></div>
       </div>
-      <div class="nav-label">Espaços</div>
+      <div class="nav-label">Áreas</div>
       <nav class="nav" aria-label="Navegação principal">
         <button class="nav-item active" data-view="overview"><svg><use href="#i-home"/></svg><span>Visão geral</span></button>
         <button class="nav-item" data-view="reading"><svg><use href="#i-book"/></svg><span>Leituras</span><span class="nav-badge" id="readingBadge"></span></button>
@@ -533,7 +535,7 @@
         </div>
         <div class="top-actions">
           <button class="secondary-btn" id="quickAdd"><svg><use href="#i-plus"/></svg><span>Novo item</span></button>
-          <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Ativar tema escuro" title="Ativar tema escuro"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.1A8.5 8.5 0 0 1 9.9 4 8.5 8.5 0 1 0 20 14.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Ativar tema escuro" title="Ativar tema escuro"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 14.2A8 8 0 0 1 9.8 4.2a8 8 0 1 0 10 10Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.65"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></button>
           <button class="icon-btn" id="settingsBtn" aria-label="Opções"><svg><use href="#i-settings"/></svg></button>
         </div>
       </header>
@@ -616,7 +618,7 @@
         </div>
         <div class="field"><label for="titleField">Título</label><input id="titleField" name="title" required maxlength="90" placeholder="Ex.: Curso de arquitetura de dados"></div>
         <div class="field"><label for="metaField">Contexto</label><input id="metaField" name="meta" maxlength="100" placeholder="Autor, curso, horizonte ou fonte"></div>
-        <div class="field reading-field" id="readingFormatField"><label for="readingFormat">Formato da leitura</label><select id="readingFormat"><option value="physical">Livro físico</option><option value="kindle">Kindle / digital</option></select></div>
+        <div class="field reading-field" id="readingFormatField"><label for="readingFormat">Formato da leitura</label><select id="readingFormat"><option value="physical">Livro físico</option><option value="kindle">Kindle / digital</option><option value="manga">Mangá (por volumes)</option></select></div>
         <div class="field study-field" id="studyUnitField"><label for="studyUnit">Unidade de progresso do estudo</label><select id="studyUnit"><option value="hours">Horas</option><option value="days">Dias</option></select><p class="field-hint">Escolha horas para carga acumulada ou dias para uma rotina/cronograma.</p></div>
         <div class="field cover-field" id="coverField"><label for="coverInput">Capa do livro</label><div class="cover-editor"><img class="cover-preview" id="coverPreview" alt="Prévia da capa"><div class="cover-actions"><input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp"><button class="quiet-btn" type="button" id="removeCover">Remover capa</button><p class="cover-hint">A imagem será reduzida e ficará somente no seu navegador e nos seus backups.</p></div></div></div>
         <div class="field"><label for="noteField">Próxima evidência</label><textarea id="noteField" name="note" maxlength="220" placeholder="Qual resultado concreto mostra que você avançou?"></textarea></div>
@@ -635,6 +637,16 @@
         <div class="field"><label id="metricHeading">Progresso por páginas</label><div class="metric-box"><div class="field-row"><div class="field"><label for="currentUnitField" id="currentUnitLabel">Página atual</label><input id="currentUnitField" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div><div class="field" id="totalUnitWrap"><label for="totalUnitField" id="totalUnitLabel">Total de páginas</label><input id="totalUnitField" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div></div><div class="metric-preview"><div class="metric-preview-main"><span class="metric-summary" id="metricSummary">Defina o total para calcular o progresso</span><div class="progress"><span id="metricProgressBar" style="width:0%"></span></div></div><strong class="metric-percent" id="metricPercent">0%</strong></div><p class="metric-help" id="metricHelp">Use o total de páginas da sua edição.</p></div><input id="progressField" name="progress" type="hidden" value="0"></div>
       </div>
       <div class="modal-foot"><button type="button" class="danger-btn" id="deleteBtn">Excluir item</button><div class="right"><button type="button" class="quiet-btn" id="cancelDialog">Cancelar</button><button type="submit" class="primary-btn"><svg><use href="#i-check"/></svg>Salvar</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="atlasNameDialog" aria-labelledby="atlasNameTitle">
+    <form class="modal" id="atlasNameForm" method="dialog">
+      <div class="modal-head"><h2 id="atlasNameTitle">Nova nota</h2><button class="close-btn" type="button" id="atlasNameClose" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+      <div class="modal-body">
+        <div class="field"><label for="atlasNameInput" id="atlasNameLabel">Nome da nota</label><input id="atlasNameInput" type="text" required maxlength="100" autocomplete="off" placeholder="Ex.: Notas de Arquitetura de Dados"></div>
+      </div>
+      <div class="modal-foot"><div class="right"><button type="button" class="quiet-btn" id="atlasNameCancel">Cancelar</button><button type="submit" class="primary-btn"><svg><use href="#i-check"/></svg><span id="atlasNameSubmit">Criar</span></button></div></div>
     </form>
   </dialog>
 
@@ -890,6 +902,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
     function formatNumber(value) { return Number.isInteger(Number(value)) ? String(Number(value)) : Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 1 }); }
     function metricConfig(domain, readingFormat = 'physical') {
       if (domain === 'reading' && readingFormat === 'kindle') return { currentKey:'currentPercent', totalKey:'digitalTotal', heading:'Progresso no Kindle', currentLabel:'Percentual atual', totalLabel:'Total', unit:'%', help:'Informe a porcentagem exibida pelo Kindle, de 0% a 100%.', step:'1', icon:'book', isPercent:true };
+      if (domain === 'reading' && readingFormat === 'manga') return { currentKey:'currentVolumes', totalKey:'totalVolumes', heading:'Progresso por volumes', currentLabel:'Volumes lidos', totalLabel:'Total de volumes', unit:'volumes', help:'Acompanhe volume por volume e avalie cada um dentro do Caderno do mangá.', step:'1', icon:'book', isManga:true };
       if (domain === 'reading') return { currentKey:'currentPages', totalKey:'totalPages', heading:'Progresso por páginas', currentLabel:'Página atual', totalLabel:'Total de páginas', unit:'páginas', help:'Use o total de páginas da sua edição, pois a paginação varia entre editoras.', step:'1', icon:'book' };
       if (domain === 'study') {
         const studyUnit = readingFormat === 'days' ? 'days' : 'hours';
@@ -928,7 +941,13 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
           item.requiredEnergy = cognitiveOptions.requiredEnergy[item.requiredEnergy] ? item.requiredEnergy : null;
           item.estimatedMinutes = Number.isInteger(Number(item.estimatedMinutes)) && Number(item.estimatedMinutes) > 0 ? Math.min(1440, Number(item.estimatedMinutes)) : null;
           item.expectedOutcome = typeof item.expectedOutcome === 'string' ? item.expectedOutcome.trim().slice(0,160) : '';
-          if (domain === 'reading' && !item.readingFormat) item.readingFormat = 'physical';
+          if (domain === 'reading' && !['physical','kindle','manga'].includes(item.readingFormat)) item.readingFormat = 'physical';
+          if (domain === 'reading' && item.readingFormat === 'manga' && globalThis.CompassoItemNotebookModel) {
+            item.volumes = globalThis.CompassoItemNotebookModel.normalizeVolumes(item.volumes);
+          }
+          if (Array.isArray(item.highlights) && globalThis.CompassoItemNotebookModel) {
+            item.highlights = globalThis.CompassoItemNotebookModel.normalizeHighlights(item.highlights);
+          }
           if (domain === 'study') item.studyUnit = item.studyUnit === 'days' ? 'days' : 'hours';
           const config = metricConfig(domain, domain === 'study' ? item.studyUnit : item.readingFormat || 'physical');
           if (config.isPercent) item[config.totalKey] = 100;
@@ -1076,23 +1095,56 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
         document.querySelector(`[data-filters="${domain}"]`).after(cognitiveRow);
       }
       const selected = state.cognitiveFilters[domain];
-      cognitiveRow.innerHTML = `<select data-cognitive-filter="workType" data-domain="${domain}" aria-label="Filtrar por tipo de trabalho"><option value="">Todos os tipos</option>${Object.entries(cognitiveOptions.workType).map(([value,label]) => `<option value="${value}" ${selected.workType === value ? 'selected' : ''}>${label}</option>`).join('')}</select><select data-cognitive-filter="cognitiveDemand" data-domain="${domain}" aria-label="Filtrar por demanda cognitiva"><option value="">Toda demanda</option>${Object.entries(cognitiveOptions.cognitiveDemand).map(([value,label]) => `<option value="${value}" ${selected.cognitiveDemand === value ? 'selected' : ''}>${label}</option>`).join('')}</select>`;
+      const formatFilterHtml = domain === 'reading'
+        ? `<select data-reading-format-filter aria-label="Filtrar por formato de leitura"><option value="">Todos os formatos</option><option value="physical" ${state.readingFormatFilter === 'physical' ? 'selected' : ''}>Livros físicos</option><option value="kindle" ${state.readingFormatFilter === 'kindle' ? 'selected' : ''}>Kindle / digital</option><option value="manga" ${state.readingFormatFilter === 'manga' ? 'selected' : ''}>Mangás</option></select>`
+        : '';
+      cognitiveRow.innerHTML = `${formatFilterHtml}<select data-cognitive-filter="workType" data-domain="${domain}" aria-label="Filtrar por tipo de trabalho"><option value="">Todos os tipos</option>${Object.entries(cognitiveOptions.workType).map(([value,label]) => `<option value="${value}" ${selected.workType === value ? 'selected' : ''}>${label}</option>`).join('')}</select><select data-cognitive-filter="cognitiveDemand" data-domain="${domain}" aria-label="Filtrar por demanda cognitiva"><option value="">Toda demanda</option>${Object.entries(cognitiveOptions.cognitiveDemand).map(([value,label]) => `<option value="${value}" ${selected.cognitiveDemand === value ? 'selected' : ''}>${label}</option>`).join('')}</select>`;
+    }
+
+    function quickProgressConfig(item, domain) {
+      if (!item || item.status === 'done') return null;
+      if (domain === 'goal' && Array.isArray(item.linkedItems) && item.linkedItems.length > 0) return null;
+      const metric = metricInfo(item, domain);
+      if (domain === 'reading' && item.readingFormat === 'kindle') return { delta: 5, label: '+5%', step: 1, metric };
+      if (domain === 'reading' && item.readingFormat === 'manga') return { delta: 1, label: '+1 vol', step: 1, metric };
+      if (domain === 'reading') return { delta: 10, label: '+10 págs', step: 1, metric };
+      if (domain === 'study' && item.studyUnit !== 'days') return { delta: 0.5, label: '+0,5h', step: 0.5, metric };
+      return { delta: 1, label: '+1 dia', step: 1, metric };
+    }
+    function quickUpdateItemProgress(domain, id, nextValue) {
+      const item = state.data[domain]?.find(entry => entry.id === id);
+      if (!item) return;
+      const config = metricConfig(domain, domain === 'study' ? item.studyUnit : item.readingFormat || 'physical');
+      const total = positiveNumber(item[config.totalKey]);
+      let value = Math.max(0, Number(nextValue) || 0);
+      if (config.isPercent) value = Math.min(100, Math.round(value));
+      else if (config.step === '0.5') value = Math.round(value * 2) / 2;
+      else value = Math.round(value);
+      if (total > 0 && value > total) value = total;
+      item[config.currentKey] = value;
+      if (item.status === 'planned' && value > 0) item.status = 'active';
+      const updated = metricInfo(item, domain);
+      if (updated.hasTarget) item.progress = updated.progress;
+      item.updatedAt = new Date().toISOString();
+      const unitText = config.isPercent ? `${formatNumber(value)}%` : `${formatNumber(value)} ${config.unit}`;
+      saveData(`Progresso atualizado: ${unitText}`);
     }
 
     function renderGrid(domain) {
       const query = state.search[domain].toLowerCase().trim();
       const cognitiveFilter = state.cognitiveFilters[domain];
-      const items = state.data[domain].filter(item => (state.filters[domain] === 'all' || item.status === state.filters[domain]) && (!cognitiveFilter.workType || item.workType === cognitiveFilter.workType) && (!cognitiveFilter.cognitiveDemand || item.cognitiveDemand === cognitiveFilter.cognitiveDemand) && (!query || `${item.title} ${item.meta} ${item.note} ${item.expectedOutcome}`.toLowerCase().includes(query)));
+      const items = state.data[domain].filter(item => (state.filters[domain] === 'all' || item.status === state.filters[domain]) && (domain !== 'reading' || !state.readingFormatFilter || (item.readingFormat || 'physical') === state.readingFormatFilter) && (!cognitiveFilter.workType || item.workType === cognitiveFilter.workType) && (!cognitiveFilter.cognitiveDemand || item.cognitiveDemand === cognitiveFilter.cognitiveDemand) && (!query || `${item.title} ${item.meta} ${item.note} ${item.expectedOutcome}`.toLowerCase().includes(query)));
       const grid = document.getElementById(`${domain}Grid`);
       if (!items.length) { grid.innerHTML = `<div class="empty-state">${icon('search')}<strong>Nenhum item encontrado</strong>Ajuste o filtro ou adicione um novo item.</div>`; return; }
-      grid.innerHTML = items.map(item => { const metric = metricInfo(item, domain); return `
-        <article class="item-card" data-domain="${domain}">
-          <div class="item-top">${domain === 'reading' && item.coverImage ? `<img class="book-cover" src="${item.coverImage}" alt="Capa de ${escapeHtml(item.title)}">` : `<div class="item-icon ${domainColors[domain]}">${icon(item.icon || domainIcons[domain])}</div>`}<button class="more-btn" data-edit="${domain}:${item.id}" aria-label="Editar ${escapeHtml(item.title)}">${icon('more')}</button></div>
-          <h3>${escapeHtml(item.title)}</h3><div class="item-meta">${escapeHtml(item.meta || 'Sem contexto definido')}</div>
+      grid.innerHTML = items.map(item => { const metric = metricInfo(item, domain); const qp = quickProgressConfig(item, domain); const isManga = domain === 'reading' && item.readingFormat === 'manga'; const mangaSummary = isManga && globalThis.CompassoItemNotebookModel ? globalThis.CompassoItemNotebookModel.summarizeManga(item.volumes, item.totalVolumes) : null; const hlCount = Array.isArray(item.highlights) ? item.highlights.length : 0; return `
+        <article class="item-card" data-domain="${domain}" data-item-id="${escapeHtml(item.id)}">
+          <div class="item-top">${domain === 'reading' && item.coverImage ? `<img class="book-cover" src="${item.coverImage}" alt="Capa de ${escapeHtml(item.title)}" data-open-notebook="${domain}:${item.id}">` : `<div class="item-icon ${domainColors[domain]}" data-open-notebook="${domain}:${item.id}">${icon(item.icon || domainIcons[domain])}</div>`}<div class="item-top-actions"><button type="button" class="notebook-pill-btn" data-open-notebook="${domain}:${item.id}">${isManga ? 'Volumes & Notas' : 'Caderno'}${hlCount ? ` · ${hlCount}` : ''}</button><button class="more-btn" data-edit="${domain}:${item.id}" aria-label="Editar ${escapeHtml(item.title)}" title="Editar">${icon('compasso-journal')}</button></div></div>
+          <h3 class="item-title-trigger" data-open-notebook="${domain}:${item.id}">${escapeHtml(item.title)}</h3><div class="item-meta">${escapeHtml(item.meta || 'Sem contexto definido')}${isManga ? ` · <span class="manga-badge">Mangá${mangaSummary?.averageRating ? ` ★ ${globalThis.CompassoItemNotebookModel.formatStars(mangaSummary.averageRating)}` : ''}</span>` : ''}</div>
           ${item.note ? `<p class="item-note">${escapeHtml(item.note)}</p>` : ''}
           ${(item.workType || item.cognitiveDemand || item.requiredEnergy || item.estimatedMinutes) ? `<div class="cognitive-badges">${item.workType ? `<span class="cognitive-badge ${item.workType}">${cognitiveOptions.workType[item.workType]}</span>` : ''}${item.cognitiveDemand ? `<span class="cognitive-badge">${cognitiveOptions.cognitiveDemand[item.cognitiveDemand]}</span>` : ''}${item.requiredEnergy ? `<span class="cognitive-badge">${cognitiveOptions.requiredEnergy[item.requiredEnergy]}</span>` : ''}${item.estimatedMinutes ? `<span class="cognitive-badge">${item.estimatedMinutes} min</span>` : ''}</div>` : ''}
           ${item.expectedOutcome ? `<p class="item-note"><strong>Resultado:</strong> ${escapeHtml(item.expectedOutcome)}</p>` : ''}
           <div class="item-metric">${icon(metric.config.icon)}<span>${escapeHtml(metricDescription(item, domain))}</span></div>
+          ${qp ? `<div class="quick-progress-row" data-quick-wrap="${domain}:${item.id}"><button type="button" class="quick-progress-btn" data-quick-step="${domain}:${item.id}:${qp.delta}">${qp.label}</button><button type="button" class="quick-progress-btn is-subtle" data-quick-toggle="${domain}:${item.id}" aria-expanded="false">Definir</button><form class="quick-progress-form" data-quick-form="${domain}:${item.id}" hidden><input type="number" min="0" step="${qp.step}" ${qp.metric.total > 0 ? `max="${qp.metric.total}"` : ''} value="${qp.metric.current}" aria-label="${escapeHtml(qp.metric.config.currentLabel)}"><button type="submit" class="quick-progress-btn is-save">OK</button></form></div>` : ''}
           <div class="item-bottom"><div class="status-row"><span class="status ${item.status}">${statusLabels[item.status]}</span><strong>${metric.hasTarget ? '' : '~'}${metric.progress}%</strong></div><div class="progress"><span style="width:${metric.progress}%"></span></div>
           <div class="card-actions"><button data-note="${domain}:${item.id}">Abrir nota</button><button data-edit="${domain}:${item.id}">Progresso</button>${item.status !== 'done' ? `<button data-complete="${domain}:${item.id}">Concluir</button>` : `<button data-reopen="${domain}:${item.id}">Reabrir</button>`}</div></div>
         </article>`; }).join('');
@@ -1207,7 +1259,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
           <section class="context-card"><div class="eyebrow">Ponte de evidência</div><h3>Conhecimento → execução</h3>${linked ? `<div class="link-bridge"><strong>${escapeHtml(linked.title)}</strong><span>${escapeHtml(linked.note || linked.meta)}</span><div class="status-row"><span class="status ${linked.status}">${statusLabels[linked.status]}</span><strong>${clamp(linked.progress)}%</strong></div><div class="progress"><span style="width:${clamp(linked.progress)}%"></span></div></div>` : `<div class="link-bridge"><strong>Nota independente</strong><span>Conecte esta nota manualmente usando links [[assim]].</span></div>`}</section>
           <section class="context-card"><div class="eyebrow">Propriedades</div><h3>Sobre este arquivo</h3><div class="context-stat"><span>Palavras</span><strong>${words}</strong></div><div class="context-stat"><span>Conexões</span><strong>${links.length}</strong></div><div class="context-stat"><span>Atualização</span><strong>${escapeHtml(note.updated || 'agora')}</strong></div><select class="folder-select" id="noteFolderSelect" aria-label="Mover nota para pasta">${state.data.folders.map(f => `<option value="${f.id}" ${f.id === note.folder ? 'selected':''}>${escapeHtml(folderPath(f.id).map(x => x.name).join(' / '))}</option>`).join('')}</select></section>
           <section class="context-card"><div class="eyebrow">Conexões</div><h3>${links.length ? 'Links desta nota' : 'Nenhum link ainda'}</h3>${links.length ? links.map(link => `<div class="context-stat"><span>[[${escapeHtml(link)}]]</span><strong>↗</strong></div>`).join('') : `<div class="insight" style="margin-top:0">Use <strong>[[Nome da nota]]</strong> para criar relações entre ideias.</div>`}</section>
-          <section class="context-card"><div class="eyebrow">Arquivo</div><h3>Ações</h3><div class="note-actions"><button data-export-note="${note.id}">Exportar como Markdown</button><button data-duplicate-note="${note.id}">Duplicar nota</button><button class="danger" data-delete-note="${note.id}">Excluir nota</button></div></section>
+          <section class="context-card"><div class="eyebrow">Arquivo</div><h3>Ações</h3><div class="note-actions"><button data-export-note-anki="${note.id}">Exportar cards (>> / {{}}) → Anki</button><button data-export-note="${note.id}">Exportar como Markdown</button><button data-duplicate-note="${note.id}">Duplicar nota</button><button class="danger" data-delete-note="${note.id}">Excluir nota</button></div></section>
         </aside>`;
 
       const titleInput = document.getElementById('noteTitleInput');
@@ -1228,18 +1280,58 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       folderSelect.addEventListener('change', () => { note.folder = folderSelect.value; const folder = state.data.folders.find(f => f.id === note.folder); if (!note.linkedItemId) note.domain = folder?.domain || note.domain; state.selectedFolderId = note.folder; window.CompassoStorage.save(STORAGE_KEY, state.data); renderFileTree(); showToast('Nota movida'); });
     }
 
+    let atlasNameAction = null;
+    function openAtlasNameDialog({ title, label, placeholder, submitLabel, onConfirm }) {
+      const dialog = document.getElementById('atlasNameDialog');
+      const input = document.getElementById('atlasNameInput');
+      if (!dialog || !input) return;
+      document.getElementById('atlasNameTitle').textContent = title;
+      document.getElementById('atlasNameLabel').textContent = label;
+      document.getElementById('atlasNameSubmit').textContent = submitLabel || 'Criar';
+      input.placeholder = placeholder || '';
+      input.value = '';
+      atlasNameAction = onConfirm;
+      if (!dialog.open) dialog.showModal();
+      requestAnimationFrame(() => input.focus());
+    }
+    document.getElementById('atlasNameClose')?.addEventListener('click', () => document.getElementById('atlasNameDialog')?.close());
+    document.getElementById('atlasNameCancel')?.addEventListener('click', () => document.getElementById('atlasNameDialog')?.close());
+    document.getElementById('atlasNameForm')?.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = document.getElementById('atlasNameInput')?.value?.trim();
+      if (!value) return;
+      const fn = atlasNameAction;
+      atlasNameAction = null;
+      document.getElementById('atlasNameDialog')?.close();
+      fn?.(value);
+    });
+
     function createNote(folderId = null) {
-      const name = prompt('Nome da nova nota:'); if (!name?.trim()) return;
-      const folder = state.data.folders.find(f => f.id === folderId) || state.data.folders.find(f => f.id === state.selectedFolderId) || state.data.folders.find(f => f.id === 'f-inbox') || state.data.folders[0];
-      const note = { id:`n${Date.now()}`, title:name.trim(), folder:folder.id, domain:folder.domain, linkedItemId:null, tags:[], updated:new Date().toISOString().slice(0,10), content:`# ${name.trim()}\n\n## Ideia central\n\n\n## Desenvolvimento\n\n\n## Aplicação\n\n- [ ] \n\n## Conexões\n\n` };
-      state.data.notes.push(note); state.selectedNoteId = note.id; state.selectedFolderId = folder.id; saveData('Nota criada'); switchView('notes');
+      openAtlasNameDialog({
+        title: 'Nova nota',
+        label: 'Título da nota',
+        placeholder: 'Ex.: Síntese de Sistemas Distribuídos',
+        submitLabel: 'Criar nota',
+        onConfirm: name => {
+          const folder = state.data.folders.find(f => f.id === folderId) || state.data.folders.find(f => f.id === state.selectedFolderId) || state.data.folders.find(f => f.id === 'f-inbox') || state.data.folders[0];
+          const note = { id:`n${Date.now()}`, title:name, folder:folder.id, domain:folder.domain, linkedItemId:null, tags:[], updated:new Date().toISOString().slice(0,10), content:`# ${name}\n\n## Ideia central\n\n\n## Desenvolvimento\n\n\n## Aplicação\n\n- [ ] \n\n## Conexões\n\n` };
+          state.data.notes.push(note); state.selectedNoteId = note.id; state.selectedFolderId = folder.id; saveData('Nota criada'); switchView('notes');
+        }
+      });
     }
 
     function createFolder() {
-      const name = prompt('Nome da nova pasta:'); if (!name?.trim()) return;
-      const parent = state.data.folders.find(f => f.id === state.selectedFolderId) || null;
-      state.data.folders.push({ id:`f${Date.now()}`, name:name.trim(), parent:parent?.id || null, domain:parent?.domain || 'inbox' });
-      saveData(parent ? 'Subpasta criada' : 'Pasta criada');
+      openAtlasNameDialog({
+        title: 'Nova pasta',
+        label: 'Nome da pasta',
+        placeholder: 'Ex.: Mangás & Leituras',
+        submitLabel: 'Criar pasta',
+        onConfirm: name => {
+          const parent = state.data.folders.find(f => f.id === state.selectedFolderId) || null;
+          state.data.folders.push({ id:`f${Date.now()}`, name, parent:parent?.id || null, domain:parent?.domain || 'inbox' });
+          saveData(parent ? 'Subpasta criada' : 'Pasta criada');
+        }
+      });
     }
 
     function switchView(view) {
@@ -1444,6 +1536,33 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
     }
 
     document.addEventListener('click', event => {
+      const quickStep = event.target.closest('[data-quick-step]');
+      if (quickStep) {
+        const [d, id, deltaStr] = quickStep.dataset.quickStep.split(':');
+        const item = state.data[d]?.find(entry => entry.id === id);
+        if (item) {
+          const metric = metricInfo(item, d);
+          quickUpdateItemProgress(d, id, metric.current + Number(deltaStr));
+        }
+        return;
+      }
+      const quickToggle = event.target.closest('[data-quick-toggle]');
+      if (quickToggle) {
+        const wrap = quickToggle.closest('[data-quick-wrap]');
+        const form = wrap?.querySelector('[data-quick-form]');
+        if (form) {
+          const opening = form.hidden;
+          form.hidden = !opening;
+          form.classList.toggle('is-open', opening);
+          quickToggle.setAttribute('aria-expanded', String(opening));
+          if (opening) {
+            const input = form.querySelector('input');
+            input?.focus();
+            input?.select();
+          }
+        }
+        return;
+      }
       const nav = event.target.closest('[data-view]'); if (nav) switchView(nav.dataset.view);
       const go = event.target.closest('[data-go]'); if (go) switchView(go.dataset.go);
       const add = event.target.closest('[data-add]'); if (add) openDialog(add.dataset.add);
@@ -1469,7 +1588,21 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       if (event.target.closest('[data-action="weekly"]')) { switchView('overview'); document.getElementById('focusCard').scrollIntoView({behavior:'smooth', block:'center'}); }
       if (!event.target.closest('#settingsMenu') && !event.target.closest('#settingsBtn')) document.getElementById('settingsMenu').classList.remove('open');
     });
+    document.addEventListener('submit', event => {
+      const form = event.target.closest('[data-quick-form]');
+      if (!form) return;
+      event.preventDefault();
+      const [d, id] = form.dataset.quickForm.split(':');
+      const input = form.querySelector('input');
+      quickUpdateItemProgress(d, id, input?.value);
+    });
     document.addEventListener('change', event => {
+      const formatFilter = event.target.closest('[data-reading-format-filter]');
+      if (formatFilter) {
+        state.readingFormatFilter = formatFilter.value || '';
+        renderGrid('reading');
+        return;
+      }
       const filter = event.target.closest('[data-cognitive-filter]');
       if (!filter) return;
       state.cognitiveFilters[filter.dataset.domain][filter.dataset.cognitiveFilter] = filter.value;
@@ -1554,7 +1687,12 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       if (payload.status === 'done') { payload.progress = 100; if (totalValue > 0) payload[config.currentKey] = totalValue; }
       const wasEditing = Boolean(state.editingId);
       if (state.editingId) { const [oldDomain,id] = state.editingId.split(':'); Object.assign(state.data[oldDomain].find(i => i.id === id), payload); }
-      else state.data[domain].unshift({ id: `${domain[0]}${Date.now()}`, ...payload });
+      else {
+        if (domain === 'reading' && readingFormat === 'manga' && totalValue > 0 && globalThis.CompassoItemNotebookModel) {
+          payload.volumes = globalThis.CompassoItemNotebookModel.generateVolumeRange([], totalValue, currentValue);
+        }
+        state.data[domain].unshift({ id: `${domain[0]}${Date.now()}`, ...payload });
+      }
       closeDialog(); saveData(wasEditing ? 'Item atualizado' : 'Item adicionado');
     });
 
