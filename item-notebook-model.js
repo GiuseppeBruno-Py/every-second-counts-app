@@ -195,6 +195,14 @@
   }
 
   const STUDY_TOPIC_STATUSES = Object.freeze(['pending', 'studying', 'review', 'done']);
+  const TOPIC_REVIEW_INTERVALS = Object.freeze([1, 7, 15, 30]);
+
+  function addDaysToDateKey(dateKey, days) {
+    const base = new Date(`${String(dateKey || new Date().toISOString().slice(0, 10)).slice(0, 10)}T12:00:00Z`);
+    if (Number.isNaN(base.getTime())) return new Date().toISOString().slice(0, 10);
+    base.setUTCDate(base.getUTCDate() + Math.round(Number(days) || 0));
+    return base.toISOString().slice(0, 10);
+  }
 
   function normalizeStudyTopic(entry, fallbackIndex = 1) {
     if (!entry || typeof entry !== 'object') return null;
@@ -206,16 +214,69 @@
     const nextReviewAt = typeof entry.nextReviewAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(entry.nextReviewAt)
       ? entry.nextReviewAt.slice(0, 10)
       : null;
+    const reviewStage = Math.min(TOPIC_REVIEW_INTERVALS.length, Math.max(0, Math.round(Number(entry.reviewStage) || 0)));
     const now = new Date().toISOString();
     return {
       id: typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : `top${Date.now()}_${fallbackIndex}`,
       title,
       module,
       status,
+      reviewStage,
       nextReviewAt,
       notes,
       updatedAt: typeof entry.updatedAt === 'string' && entry.updatedAt ? entry.updatedAt : now
     };
+  }
+
+  function scheduleTopicReview(topic, todayKey = new Date().toISOString().slice(0, 10)) {
+    const norm = normalizeStudyTopic(topic, 1);
+    if (!norm) return null;
+    const idx = Math.min(TOPIC_REVIEW_INTERVALS.length - 1, Math.max(0, norm.reviewStage));
+    const intervalDays = TOPIC_REVIEW_INTERVALS[idx];
+    const nextStage = Math.min(TOPIC_REVIEW_INTERVALS.length, idx + 1);
+    const nextReviewAt = addDaysToDateKey(todayKey, intervalDays);
+    return {
+      ...norm,
+      status: 'done',
+      reviewStage: nextStage,
+      nextReviewAt,
+      intervalDays,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function topicReviewBadge(topic, todayKey = new Date().toISOString().slice(0, 10)) {
+    const norm = normalizeStudyTopic(topic, 1);
+    if (!norm) return { label: '', due: false, overdueDays: 0 };
+    if (norm.status === 'review' && !norm.nextReviewAt) {
+      return { label: 'Revisar hoje', due: true, overdueDays: 0 };
+    }
+    if (!norm.nextReviewAt) return { label: '', due: false, overdueDays: 0 };
+    const target = new Date(`${norm.nextReviewAt}T12:00:00Z`);
+    const today = new Date(`${String(todayKey).slice(0, 10)}T12:00:00Z`);
+    const diff = Math.round((target.getTime() - today.getTime()) / 86400000);
+    if (diff < 0) return { label: `Atrasado ${Math.abs(diff)}d`, due: true, overdueDays: Math.abs(diff) };
+    if (diff === 0) return { label: 'Revisar hoje', due: true, overdueDays: 0 };
+    return { label: `Rev. em ${diff}d`, due: false, overdueDays: 0 };
+  }
+
+  function dueStudyTopics(studyItems, todayKey = new Date().toISOString().slice(0, 10)) {
+    const out = [];
+    for (const item of (Array.isArray(studyItems) ? studyItems : [])) {
+      if (!item || item.status === 'done') continue;
+      for (const topic of normalizeStudyTopics(item.studyTopics)) {
+        const badge = topicReviewBadge(topic, todayKey);
+        if (badge.due) {
+          out.push({
+            studyId: item.id,
+            studyTitle: item.title || 'Estudo',
+            topic,
+            badge
+          });
+        }
+      }
+    }
+    return out.sort((a, b) => b.badge.overdueDays - a.badge.overdueDays || a.topic.title.localeCompare(b.topic.title));
   }
 
   function normalizeStudyTopics(list) {
@@ -310,6 +371,8 @@
   return Object.freeze({
     VOLUME_STATUSES,
     STUDY_TOPIC_STATUSES,
+    TOPIC_REVIEW_INTERVALS,
+    addDaysToDateKey,
     normalizeRating,
     normalizeVolume,
     normalizeVolumes,
@@ -324,6 +387,9 @@
     mangaReviewMarkdown,
     normalizeStudyTopic,
     normalizeStudyTopics,
+    scheduleTopicReview,
+    topicReviewBadge,
+    dueStudyTopics,
     parseTopicsBulk,
     computeExamCountdown,
     summarizeStudyTopics

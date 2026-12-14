@@ -371,7 +371,7 @@ function openSessionFinish() {
   let suggested = metric?.value ?? null;
   if (metric && session.domain === 'study' && source?.studyUnit !== 'days') suggested = Math.round((metric.value + sessionElapsedMs(session) / 3600000) * 10) / 10;
   document.getElementById('sessionFinishTitle').textContent = item?.title || session.intent || 'Sessão sem origem disponível';
-  document.getElementById('sessionFinishSummary').textContent = metric ? `${formatDuration(sessionElapsedMs(session))} de atividade · início em ${formatNumber(session.startValue)} ${metric.config.unit}.` : source ? `${formatDuration(sessionElapsedMs(session))} de atividade na tentativa registrada.` : `${formatDuration(sessionElapsedMs(session))} de atividade. A origem não está mais disponível; a sessão e a Evidence serão salvas sem alterar o item.`;
+  document.getElementById('sessionFinishSummary').textContent = metric ? `${formatDuration(sessionElapsedMs(session))} de foco · marca inicial: ${formatNumber(session.startValue)} ${metric.config.unit}.` : source ? `${formatDuration(sessionElapsedMs(session))} de atividade na tentativa registrada.` : `${formatDuration(sessionElapsedMs(session))} de atividade. A origem não está mais disponível; a sessão e a evidência serão salvas sem alterar o item.`;
   const metricField = document.getElementById('sessionEndValueField');
   metricField.hidden = !metric;
   document.getElementById('sessionEndValueLabel').textContent = metric?.config.currentLabel || 'Valor final';

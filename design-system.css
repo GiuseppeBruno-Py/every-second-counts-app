@@ -3617,7 +3617,7 @@ html[data-visual-system="notebook"] .ar-empty {
   text-align: center;
   color: var(--muted);
 }
-html[data-visual-system="notebook"] .ar-empty strong {
+html[data-visual-system="notebook"] .ar-empty > strong {
   display: block;
   color: var(--ink);
   margin-bottom: .25rem;
@@ -4956,6 +4956,151 @@ html[data-visual-system="notebook"] #itemDialog .modal-foot .right {
   }
   html[data-visual-system="notebook"] #itemDialog .modal-foot {
     flex-wrap: wrap;
+  }
+}
+
+/* Fase 6 · Faxina global de selects, toast, Mapa de energia, Ritmo & Histórico e Revisão D+1/7/15/30 */
+html[data-visual-system="notebook"] .sidebar .nav-label {
+  font-size: .72rem !important;
+  letter-spacing: .12em !important;
+  color: var(--muted) !important;
+}
+html[data-visual-system="notebook"] .sidebar .nav-label::after {
+  content: none !important;
+  display: none !important;
+}
+html[data-visual-system="notebook"] select {
+  height: auto !important;
+  min-height: 38px;
+  padding-top: .42rem !important;
+  padding-bottom: .42rem !important;
+  line-height: 1.35 !important;
+}
+html[data-visual-system="notebook"] .toast {
+  right: auto !important;
+  left: 50% !important;
+  bottom: 24px !important;
+  transform: translate(-50%, 14px);
+  z-index: 90;
+}
+html[data-visual-system="notebook"] .toast.show {
+  transform: translate(-50%, 0);
+}
+html[data-visual-system="notebook"] .energy-map {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: .75rem;
+}
+html[data-visual-system="notebook"] .energy-period b {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+html[data-visual-system="notebook"] .analytics-kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+@media (max-width: 1080px) {
+  html[data-visual-system="notebook"] .analytics-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 680px) {
+  html[data-visual-system="notebook"] .analytics-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html[data-visual-system="notebook"] .energy-map {
+    grid-template-columns: 1fr !important;
+  }
+}
+html[data-visual-system="notebook"] #analyticsLoadWrap[hidden],
+html[data-visual-system="notebook"] #analyticsCapability[hidden],
+html[data-visual-system="notebook"] #todayRemainingPlan .today-panel-head [hidden] {
+  display: none !important;
+}
+html[data-visual-system="notebook"] .analytics-history-evidence,
+html[data-visual-system="notebook"] .analytics-history-evidence strong {
+  color: var(--ink) !important;
+}
+html[data-visual-system="notebook"] .execution-completion {
+  border-left: 3px solid var(--violet) !important;
+  border-color: var(--border-subtle, var(--line));
+  background: var(--surface) !important;
+}
+html[data-visual-system="notebook"] .ux-ritual-disclosure {
+  border: 1px solid var(--border-subtle, var(--line));
+  border-radius: .75rem;
+  background: var(--canvas);
+  padding: .65rem .85rem;
+}
+html[data-visual-system="notebook"] .ux-ritual-disclosure > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .ux-ritual-disclosure[open] > summary {
+  color: var(--ink);
+  margin-bottom: .55rem;
+}
+html[data-visual-system="notebook"] .ux-ritual-disclosure .ux-empty {
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+html[data-visual-system="notebook"] .nb-topic-sub {
+  font-size: .78rem;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .nb-rev-chip {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  padding: .1rem .48rem;
+  border-radius: 999px;
+  background: var(--surface-inset);
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+}
+html[data-visual-system="notebook"] .nb-rev-chip.is-due {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+html[data-visual-system="notebook"] .he-due-list {
+  display: grid;
+  gap: .55rem;
+}
+html[data-visual-system="notebook"] .he-due-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem;
+  padding: .7rem .85rem;
+  border-radius: .75rem;
+  border: 1px solid var(--border-subtle, var(--line));
+  background: var(--canvas);
+}
+html[data-visual-system="notebook"] .he-due-copy {
+  min-width: 0;
+  display: grid;
+  gap: .2rem;
+}
+html[data-visual-system="notebook"] .he-due-copy strong {
+  font-size: .9rem;
+  color: var(--ink);
+}
+html[data-visual-system="notebook"] .he-due-copy span {
+  font-size: .78rem;
+  color: var(--muted);
+}
+html[data-visual-system="notebook"] .he-due-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+@media (min-width: 960px) {
+  html[data-visual-system="notebook"] #todaySecondaryContext > .today-grid:last-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start;
   }
 }
 

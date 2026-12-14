@@ -53,9 +53,9 @@ function installHistoryEditUi() {
   const style = document.createElement('style');
   style.id = 'compassoHistoryEditStyles';
   style.textContent = `
-    .history-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.history-edit-grid .wide{grid-column:1/-1}.history-edit-dialog select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink)}
-    .history-edit-note{margin:0;padding:11px 12px;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-size:10px;line-height:1.5}.history-edit-error{color:var(--red);font-size:10px;min-height:15px;margin:0}.history-edited{display:inline-flex!important;margin-left:5px!important;padding:2px 6px!important;border-radius:999px!important;background:var(--blue-soft)!important;color:var(--blue)!important;font-size:8px!important;font-weight:800!important}
-    .history-edit-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}.history-edit-actions button{margin-top:7px!important;color:var(--blue)!important}.history-edit-actions .danger{color:var(--red)!important}.evidence-edit-actions{display:flex;gap:7px;align-items:center;margin-top:7px}.evidence-edit-actions button{border:0;background:transparent;color:#245f51;font-size:9px;font-weight:800;cursor:pointer}.evidence-edit-actions button.danger{color:var(--red)}
+    .history-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.history-edit-grid .wide{grid-column:1/-1}.history-edit-dialog select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--canvas);color:var(--ink)}
+    .history-edit-note{margin:0;padding:11px 12px;border-radius:10px;background:var(--surface-inset);color:var(--muted);font-size:12px;line-height:1.5}.history-edit-error{color:var(--red);font-size:12px;min-height:15px;margin:0}.history-edited{display:inline-flex!important;margin-left:5px!important;padding:2px 7px!important;border-radius:999px!important;background:var(--surface-inset)!important;color:var(--muted)!important;font-size:10px!important;font-weight:700!important}
+    .history-edit-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:8px}.history-edit-actions button{margin-top:0!important;border:1px solid var(--border-subtle,var(--line))!important;border-radius:8px!important;background:transparent!important;color:var(--ink)!important;padding:4px 10px!important;font-size:11px!important;font-weight:700!important;cursor:pointer}.history-edit-actions .danger,.history-edit-actions [data-analytics-delete]{color:var(--red)!important}.evidence-edit-actions{display:flex;gap:10px;align-items:center;margin-top:6px}.evidence-edit-actions button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;padding:0}.evidence-edit-actions button:hover{color:var(--ink)}.evidence-edit-actions button.danger{color:var(--red)}
     @media(max-width:620px){.history-edit-grid{grid-template-columns:1fr}.history-edit-grid .wide{grid-column:auto}.history-edit-actions{justify-content:flex-start}}
   `;
   document.head.appendChild(style);
@@ -230,13 +230,20 @@ function historyEditDecorateAnalytics(historySessions) {
     if (!session) return;
     if (session.editedAt) row.querySelector('header')?.insertAdjacentHTML('beforeend', '<span class="history-edited">Editado</span>');
     const aside = row.querySelector(':scope > aside');
-    if (aside && !aside.querySelector('[data-history-edit]')) aside.insertAdjacentHTML('beforeend', `<div class="history-edit-actions"><button type="button" data-history-edit="${escapeHtml(session.id)}">Editar</button></div>`);
+    if (aside && !aside.querySelector('[data-history-edit]')) {
+      const delBtn = aside.querySelector('[data-analytics-delete]');
+      const bar = document.createElement('div');
+      bar.className = 'history-edit-actions';
+      bar.innerHTML = `<button type="button" data-history-edit="${escapeHtml(session.id)}">Editar</button>`;
+      if (delBtn) bar.appendChild(delBtn);
+      aside.appendChild(bar);
+    }
     const evidenceRows = row.querySelectorAll('.analytics-history-evidence');
     analyticsEvidenceForSession(session.id).forEach((evidence, evidenceIndex) => {
       const evidenceRow = evidenceRows[evidenceIndex];
       if (!evidenceRow) return;
       if (evidence.editedAt) evidenceRow.insertAdjacentHTML('beforeend', '<span class="history-edited">Editado</span>');
-      evidenceRow.insertAdjacentHTML('beforeend', `<div class="evidence-edit-actions"><button type="button" data-evidence-edit="${escapeHtml(evidence.id)}">Editar</button><button type="button" class="danger" data-evidence-delete="${escapeHtml(evidence.id)}">Excluir</button></div>`);
+      evidenceRow.insertAdjacentHTML('beforeend', `<div class="evidence-edit-actions"><button type="button" data-evidence-edit="${escapeHtml(evidence.id)}">Editar evidência</button><button type="button" class="danger" data-evidence-delete="${escapeHtml(evidence.id)}">Remover</button></div>`);
     });
   });
 }

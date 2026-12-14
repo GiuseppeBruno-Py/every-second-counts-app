@@ -105,19 +105,23 @@
 
         ${topics.length ? `
           <div class="nb-topics-list">
-            ${topics.map(t => `
+            ${topics.map(t => {
+              const rev = model.topicReviewBadge ? model.topicReviewBadge(t) : { label: '', due: false };
+              return `
               <article class="nb-topic-row is-${t.status}" data-nb-topic="${esc(t.id)}">
                 <button type="button" class="nb-topic-status is-${t.status}" data-nb-topic-cycle="${esc(t.id)}" title="Clique para alternar status">${statusLabelsMap[t.status]}</button>
                 <div class="nb-topic-copy">
                   <strong>${esc(t.title)}</strong>
-                  ${t.module ? `<span>${esc(t.module)}</span>` : ''}
+                  <span class="nb-topic-sub">${t.module ? esc(t.module) : ''}${t.module && rev.label ? ' · ' : ''}${rev.label ? `<em class="nb-rev-chip${rev.due ? ' is-due' : ''}">${esc(rev.label)}</em>` : ''}</span>
                 </div>
                 <div class="nb-topic-actions">
+                  ${(t.status === 'done' || t.status === 'review' || rev.due) ? `<button type="button" class="quiet-btn" data-nb-topic-reviewed="${esc(t.id)}" title="Registrar revisão e agendar próximo intervalo (D+1/7/15/30)">✓ Revisado</button>` : ''}
                   <button type="button" class="quiet-btn" data-nb-topic-today="${esc(t.id)}" title="Enviar tópico para Hoje">→ Hoje</button>
                   <button type="button" class="nb-icon-quiet" data-nb-topic-delete="${esc(t.id)}" aria-label="Remover tópico">${iconSvg('x')}</button>
                 </div>
               </article>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         ` : `
           <div class="nb-empty">
@@ -536,10 +540,32 @@
         if (target) {
           const order = model.STUDY_TOPIC_STATUSES;
           target.status = order[(order.indexOf(target.status) + 1) % order.length];
+          const todayKey = new Date().toISOString().slice(0, 10);
+          if (target.status === 'done' && !target.nextReviewAt && model.scheduleTopicReview) {
+            Object.assign(target, model.scheduleTopicReview(target, todayKey));
+          } else if (target.status === 'review') {
+            target.nextReviewAt = todayKey;
+          }
           target.updatedAt = new Date().toISOString();
           item.studyTopics = topics;
           syncStudyTopicsProgress(item);
           saveData(`Tópico atualizado: ${target.title}`);
+          renderNotebook();
+        }
+        return;
+      }
+
+      const topicReviewedBtn = event.target.closest('[data-nb-topic-reviewed]');
+      if (topicReviewedBtn && model.scheduleTopicReview) {
+        const topicId = topicReviewedBtn.dataset.nbTopicReviewed;
+        const topics = model.normalizeStudyTopics(item.studyTopics);
+        const idx = topics.findIndex(t => t.id === topicId);
+        if (idx >= 0) {
+          const updated = model.scheduleTopicReview(topics[idx]);
+          topics[idx] = updated;
+          item.studyTopics = topics;
+          syncStudyTopicsProgress(item);
+          saveData(`Revisão registrada · próxima em ${updated.intervalDays}d (${updated.nextReviewAt})`);
           renderNotebook();
         }
         return;

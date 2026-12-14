@@ -103,3 +103,26 @@ test('importa edital em lote com módulos e calcula contagem regressiva da prova
   assert.equal(summary.examLabel, 'Prova em 10d');
   assert.equal(summary.examUrgent, true);
 });
+
+test('agenda revisão espaçada D+1 -> D+7 -> D+15 -> D+30 para tópicos e lista vencidos', () => {
+  const base = { id: 't1', title: 'Delta Lakehouse', status: 'studying', reviewStage: 0 };
+  const r1 = model.scheduleTopicReview(base, '2026-12-14');
+  assert.equal(r1.intervalDays, 1);
+  assert.equal(r1.nextReviewAt, '2026-12-15');
+  assert.equal(r1.reviewStage, 1);
+
+  const r2 = model.scheduleTopicReview(r1, '2026-12-15');
+  assert.equal(r2.intervalDays, 7);
+  assert.equal(r2.nextReviewAt, '2026-12-22');
+
+  const r3 = model.scheduleTopicReview(r2, '2026-12-22');
+  assert.equal(r3.intervalDays, 15);
+  assert.equal(r3.nextReviewAt, '2027-01-06');
+
+  const due = model.dueStudyTopics([
+    { id: 's1', title: 'DP-750', status: 'active', studyTopics: [r1] }
+  ], '2026-12-16');
+  assert.equal(due.length, 1);
+  assert.equal(due[0].badge.due, true);
+  assert.equal(due[0].badge.label, 'Atrasado 1d');
+});
