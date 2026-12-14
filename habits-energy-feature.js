@@ -87,9 +87,51 @@
         </div>
       ` : '<p class="he-empty-inline">Adicione 2 ou 3 hábitos mínimos (ex.: Anki diário, 1h listening, Ler 20 min).</p>'}
       <form class="he-quick-add" id="todayHabitQuickForm">
-        <input id="todayHabitQuickInput" type="text" maxlength="120" placeholder="Novo hábito mínimo…" aria-label="Novo hábito mínimo" />
-        <button type="submit" class="quiet-btn">+ Adicionar</button>
+        <input id="todayHabitQuickInput" type="text" maxlength="120" placeholder="Adicionar hábito…" aria-label="Novo hábito mínimo" />
+        <button type="submit" class="quiet-btn">+ Salvar</button>
       </form>
+    `;
+
+    renderTodayDueTopics(host);
+  }
+
+  function renderTodayDueTopics(anchorPanel) {
+    const nbModel = root.CompassoItemNotebookModel;
+    if (!anchorPanel || !nbModel?.dueStudyTopics) return;
+    const due = nbModel.dueStudyTopics(state.data.study || []);
+    let panel = document.getElementById('todayDueTopicsPanel');
+    if (!due.length) {
+      if (panel) panel.remove();
+      return;
+    }
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'todayDueTopicsPanel';
+      panel.className = 'today-panel today-due-topics-panel';
+      anchorPanel.after(panel);
+    }
+    panel.innerHTML = `
+      <div class="today-panel-head">
+        <div>
+          <div class="eyebrow">Revisão espaçada · Edital</div>
+          <h3>Tópicos para revisitar</h3>
+        </div>
+        <span class="he-badge">${due.length}</span>
+      </div>
+      <div class="he-due-list">
+        ${due.slice(0, 6).map(entry => `
+          <article class="he-due-row">
+            <div class="he-due-copy">
+              <strong>${esc(entry.topic.title)}</strong>
+              <span>${esc(entry.studyTitle)} · <em class="nb-rev-chip is-due">${esc(entry.badge.label)}</em></span>
+            </div>
+            <div class="he-due-actions">
+              <button type="button" class="quiet-btn" data-due-topic-today="${esc(entry.studyId)}:${esc(entry.topic.id)}">→ Hoje</button>
+              <button type="button" class="secondary-btn" data-due-topic-done="${esc(entry.studyId)}:${esc(entry.topic.id)}">✓ Revisado</button>
+            </div>
+          </article>
+        `).join('')}
+      </div>
     `;
   }
 
@@ -190,6 +232,38 @@
         const habitId = delBtn.dataset.habitDelete;
         state.data.habits = getHabits().filter(h => h.id !== habitId);
         saveData('Hábito removido');
+        return;
+      }
+
+      const dueTodayBtn = event.target.closest('[data-due-topic-today]');
+      if (dueTodayBtn && typeof todayPlan === 'function') {
+        const [studyId, topicId] = dueTodayBtn.dataset.dueTopicToday.split(':');
+        const study = (state.data.study || []).find(s => s.id === studyId);
+        const topic = (study?.studyTopics || []).find(t => t.id === topicId);
+        if (study && topic) {
+          const plan = todayPlan();
+          const title = `Revisar: ${topic.title}`;
+          if (!plan.items.some(x => x.type === 'custom' && x.title === title)) {
+            plan.items.push({ id: `act${Date.now()}`, type: 'custom', title, domain: 'study', itemId: study.id, completedAt: null });
+            saveData('Tópico enviado para o plano de Hoje');
+          } else showToast('Esta revisão já está no plano de Hoje.');
+        }
+        return;
+      }
+
+      const dueDoneBtn = event.target.closest('[data-due-topic-done]');
+      if (dueDoneBtn && root.CompassoItemNotebookModel?.scheduleTopicReview) {
+        const [studyId, topicId] = dueDoneBtn.dataset.dueTopicDone.split(':');
+        const study = (state.data.study || []).find(s => s.id === studyId);
+        if (study && Array.isArray(study.studyTopics)) {
+          const idx = study.studyTopics.findIndex(t => t.id === topicId);
+          if (idx >= 0) {
+            const updated = root.CompassoItemNotebookModel.scheduleTopicReview(study.studyTopics[idx]);
+            study.studyTopics[idx] = updated;
+            study.updatedAt = new Date().toISOString();
+            saveData(`Revisado · próxima em ${updated.intervalDays}d (${updated.nextReviewAt})`);
+          }
+        }
       }
     });
 

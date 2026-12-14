@@ -31,11 +31,11 @@
     for (const domain of ['reading', 'study', 'goal']) {
       for (const item of (state.data[domain] || [])) {
         const syn = (state.data.bookSyntheses || []).find(s => s.bookId === item.id);
-        const linkedNote = (state.data.notes || []).find(n => n.linkedItemId === item.id);
         const hlText = (item.highlights || []).map(h => `${h.text} ${h.note || ''}`).join(' ');
         const volText = (item.volumes || []).map(v => v.note || '').join(' ');
+        const topicText = (item.studyTopics || []).map(t => `${t.title} ${t.module || ''}`).join(' ');
         const synText = syn ? [syn.centralProblem, syn.thesis, syn.keyConcepts, syn.argument, syn.evaluation].join(' ') : '';
-        const refText = [item.title, item.meta, item.note, item.expectedOutcome, hlText, volText, synText, linkedNote?.content || ''].filter(Boolean).join('\n');
+        const refText = [item.title, item.meta, item.note, item.expectedOutcome, hlText, volText, topicText, synText].filter(Boolean).join('\n');
         sources.push({
           key: `${domain}:${item.id}`,
           domain,
@@ -45,17 +45,6 @@
           referenceText: refText
         });
       }
-    }
-    for (const note of (state.data.notes || [])) {
-      if (note.linkedItemId) continue;
-      sources.push({
-        key: `note:${note.id}`,
-        domain: 'note',
-        id: note.id,
-        label: `Nota · ${note.title}`,
-        title: note.title,
-        referenceText: `${note.title}\n${note.content || ''}`
-      });
     }
     return sources;
   }
@@ -161,7 +150,7 @@
               <div>
                 <div class="eyebrow">Compreensão ativa · Método Feynman</div>
                 <h3>Explique com suas próprias palavras</h3>
-                <p>Escreva sem consultar. O Compasso compara com suas notas, grifos e sínteses locais e aponta o que faltou.</p>
+                <p>Escreva sem consultar. O Compasso compara com seus grifos, tópicos do edital e sínteses locais e aponta o que faltou.</p>
               </div>
             </div>
 
@@ -212,9 +201,9 @@
               </div>
             </div>
             <div class="ar-anki-tips">
-              <span>• Em qualquer <strong>Nota do Atlas</strong>, escreva <code>Pergunta >> Resposta</code> ou <code>{{termo oculto}}</code> e clique em <em>Exportar cards → Anki</em>.</span>
-              <span>• Em qualquer <strong>Livro, Mangá ou Estudo</strong>, exporte grifos selecionados ou todos de uma vez.</span>
-              <span>• No <strong>Caderno de erros</strong>, exporte erros abertos como cards de revisão.</span>
+              <span>• Em qualquer <strong>Livro, Mangá ou Estudo</strong>, abra o <em>Caderno</em> e exporte grifos selecionados ou todos de uma vez.</span>
+              <span>• No <strong>Caderno de erros</strong>, exporte erros abertos como cards de revisão com correção pronta.</span>
+              <span>• Após uma <strong>explicação Feynman</strong>, envie sua própria explicação direto para o Anki em 1 clique.</span>
             </div>
           </section>
         </div>

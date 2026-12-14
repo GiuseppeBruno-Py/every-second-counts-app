@@ -386,10 +386,15 @@ function installDriveSyncPanel() {
   const exportButton = document.getElementById('exportBtn');
   if (!menu || !exportButton) return;
 
+  const wrapper = document.createElement('details');
+  wrapper.id = 'driveSyncDisclosure';
+  wrapper.className = 'drive-sync-disclosure';
+  wrapper.innerHTML = '<summary>Sincronização na nuvem (Google Drive)</summary>';
   const panel = document.createElement('section');
   panel.id = 'driveSyncPanel';
   panel.className = 'drive-sync-panel';
-  exportButton.before(panel);
+  wrapper.appendChild(panel);
+  exportButton.before(wrapper);
   renderDriveSyncPanel();
 }
 
@@ -399,19 +404,22 @@ function installDriveSyncStyles() {
   style.id = 'driveSyncStyles';
   style.textContent = `
     #settingsMenu { width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 24px); overflow-x: hidden; }
-    .drive-sync-panel { box-sizing: border-box; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 8px; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; background: #f7f6f1; }
+    .drive-sync-disclosure { border-top: 1px solid var(--border-subtle, var(--line)); border-bottom: 1px solid var(--border-subtle, var(--line)); margin: 4px 0; }
+    .drive-sync-disclosure > summary { padding: 9px 12px; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .drive-sync-disclosure[open] > summary { color: var(--ink); }
+    .drive-sync-panel { box-sizing: border-box; border-top: 1px solid var(--border-subtle, var(--line)); padding: 10px 12px; display: grid; gap: 8px; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; background: var(--canvas); color: var(--ink); }
     .drive-sync-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .drive-sync-head strong { display: block; font-size: 12px; }
-    .drive-sync-head span:not(.status) { color: var(--muted); font-size: 10px; }
-    .drive-sync-panel .status { font-size: 9px; white-space: nowrap; }
-    .drive-sync-meta { display: grid; gap: 3px; min-width: 0; color: var(--muted); font-size: 10px; }
+    .drive-sync-head strong { display: block; font-size: 12px; color: var(--ink); }
+    .drive-sync-head span:not(.status) { color: var(--muted); font-size: 11px; }
+    .drive-sync-panel .status { font-size: 10px; white-space: nowrap; }
+    .drive-sync-meta { display: grid; gap: 3px; min-width: 0; color: var(--muted); font-size: 11px; }
     .drive-sync-meta span, .drive-sync-panel p { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
-    .drive-sync-panel p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .drive-sync-panel p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
     .drive-sync-panel .drive-sync-error { display: grid; gap: 6px; min-width: 0; color: var(--red); }
-    .drive-sync-error a { justify-self: start; color: var(--red); font-size: 10px; font-weight: 700; text-decoration: underline; }
+    .drive-sync-error a { justify-self: start; color: var(--red); font-size: 11px; font-weight: 700; text-decoration: underline; }
     .drive-sync-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-    .drive-sync-actions button { flex: 1 1 120px; min-width: 0; min-height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-strong); cursor: pointer; font-size: 10px; font-weight: 700; padding: 0 9px; }
-    .drive-sync-actions button:first-child { border-color: #262622; background: #262622; color: #fff; }
+    .drive-sync-actions button { flex: 1 1 110px; min-width: 0; min-height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-strong); color: var(--ink); cursor: pointer; font-size: 11px; font-weight: 700; padding: 0 9px; }
+    .drive-sync-actions button:first-child { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
     .drive-sync-actions button:disabled { cursor: not-allowed; opacity: .5; }
   `;
   document.head.appendChild(style);

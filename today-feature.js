@@ -288,6 +288,8 @@ function renderToday() {
   document.getElementById('todayDecisions').innerHTML = decisions.length ? decisions.map(item => `<div class="today-decision"><span>${escapeHtml(item.label)}</span><button type="button" data-today-decision="${item.type}">Resolver</button></div>`).join('') : '<div class="today-empty">Nenhuma decisão pendente agora.</div>';
   document.getElementById('todayProgress').innerHTML = ['reading', 'study', 'goal'].map(domain => { const activeItems = state.data[domain].filter(item => ['active', 'planned'].includes(item.status)); const average = activeItems.length ? Math.round(activeItems.reduce((sum, item) => sum + positiveNumber(item.progress), 0) / activeItems.length) : 0; return `<div><strong>${average}%</strong><span>${escapeHtml(domainLabels[domain])} · ${activeItems.length} ativas</span></div>`; }).join('');
 
+  const planAddBtn = document.querySelector('#todayRemainingPlan .today-panel-head [data-today-custom]');
+  if (planAddBtn) planAddBtn.hidden = plan.items.length === 0;
   const secondaryItems = plan.items.filter(ref => !primary.refKey || todayRefKey(ref) !== primary.refKey);
   document.getElementById('todayList').innerHTML = secondaryItems.length ? secondaryItems.map(ref => {
     if (ref.type === 'capability-attempt') {

@@ -55,7 +55,7 @@ function installEvidenceCompletion() {
   if(document.getElementById('executionCompletionPanel'))return;
   document.querySelector('.content')?.insertAdjacentHTML('beforeend',`
     <section class="execution-completion" id="executionCompletionPanel" tabindex="-1" aria-labelledby="executionCompletionTitle" hidden>
-      <div class="execution-completion-head"><div><div class="eyebrow">Sessão registrada</div><h2 id="executionCompletionTitle">Evidence salva</h2></div><button type="button" class="icon-btn" data-completion-dismiss aria-label="Fechar continuação">${icon('x')}</button></div>
+      <div class="execution-completion-head"><div><div class="eyebrow">Sessão registrada</div><h2 id="executionCompletionTitle">Evidência salva</h2></div><button type="button" class="icon-btn" data-completion-dismiss aria-label="Fechar continuação">${icon('x')}</button></div>
       <p id="executionCompletionSummary"></p><p class="future-use-context" id="executionCompletionFutureUse" hidden></p><p class="execution-completion-status" id="executionCompletionStatus" role="status"></p>
       <div class="execution-completion-actions" id="executionCompletionActions"></div>
     </section>`);
@@ -76,7 +76,7 @@ function renderEvidenceCompletion(payload={}) {
   evidenceCompletionRuntime.signalSaved=false;
   const panel=document.getElementById('executionCompletionPanel');if(!panel)return;
   const {execution,evidence,capabilityRef,resolved}=evidenceCompletionContext();
-  document.getElementById('executionCompletionTitle').textContent=evidence?'Evidence salva':'Sessão registrada';
+  document.getElementById('executionCompletionTitle').textContent=evidence?'Evidência salva':'Sessão registrada';
   document.getElementById('executionCompletionSummary').textContent=evidence?.summary||execution?.result||execution?.reflection||'O encerramento foi salvo. Escolha como continuar.';
   const futureUse=learningOutcomeModel.futureUsePresentation(capabilityRef?.futureUse),futureUseTarget=document.getElementById('executionCompletionFutureUse');futureUseTarget.textContent=futureUse?`Uso na execução: ${futureUse.label}`:'';futureUseTarget.hidden=!futureUse;
   document.getElementById('executionCompletionStatus').textContent='A ação de Hoje e a próxima tentativa permanecem como estavam.';
