@@ -26,7 +26,7 @@ function syncLinkedGoalProgress() {
     }, 0) / links.length;
     goal.progress = clamp(Math.round(progress));
     if (goal.progress >= 100) goal.status = 'done';
-    else if (goal.status === 'done') goal.status = 'active';
+    else if (goal.status === 'done') goal.status = (globalThis.CompassoFocusPlanModel?.canActivate(state.data,goal).ok ?? true) ? 'active' : 'paused';
   });
 }
 

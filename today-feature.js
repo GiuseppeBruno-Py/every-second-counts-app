@@ -45,6 +45,11 @@ function todayItem(ref) {
   return ref?.domain && ref?.itemId ? state.data[ref.domain]?.find(item => item.id === ref.itemId) || null : null;
 }
 
+function todayRefInFocus(ref){
+  const model=globalThis.CompassoFocusPlanModel;
+  return !model?.plan(state.data)||ref?.type==='custom'||ref?.type==='capability-attempt'||Boolean(ref?.completedAt)||model.candidate(state.data,todayItem(ref)||{});
+}
+
 function todayRefKey(ref) {
   if (ref?.type === 'capability-attempt') return `capability:${capabilityContextModel.refKey(ref.capabilityRef)}`;
   return ref.type === 'custom' ? `custom:${ref.id}` : `${ref.domain}:${ref.itemId}`;
@@ -54,8 +59,8 @@ function todayAllCandidates() {
   const focus = new Set(state.data.focus || []);
   return ['reading', 'study', 'goal']
     .flatMap(domain => state.data[domain].map(item => ({ item, domain })))
-    .filter(entry => ['active', 'planned'].includes(entry.item.status))
-    .sort((a, b) => Number(focus.has(b.item.title)) - Number(focus.has(a.item.title)) || b.item.progress - a.item.progress);
+    .filter(entry => globalThis.CompassoFocusPlanModel?.candidate(state.data,entry.item) ?? ['active', 'planned'].includes(entry.item.status))
+    .sort((a, b) => (globalThis.CompassoFocusPlanModel?.plan(state.data) ? (a.item.focusPlanItem?.priority??99)-(b.item.focusPlanItem?.priority??99) : 0) || Number(focus.has(b.item.title)) - Number(focus.has(a.item.title)) || b.item.progress - a.item.progress);
 }
 
 function todayJournal() {
@@ -68,6 +73,7 @@ function todayWeeklyDirections() {
   const plan = plans.find(item => item.weekStart === currentWeek && item.status === 'confirmed');
   const outcomes = (plan?.outcomes || []).map(item => item.description).filter(Boolean).slice(0, 3);
   if (outcomes.length) return outcomes;
+  if(globalThis.CompassoFocusPlanModel?.plan(state.data))return todayAllCandidates().slice(0,3).map(entry=>entry.item.title);
   return [...new Set((state.data.focus || []).filter(Boolean))].slice(0, 3);
 }
 
@@ -89,7 +95,7 @@ function todayPrimaryState(plan = todayPlan()) {
     if (resolved.active && resolved.current) return { kind:'capability', ref:normalized, refKey:todayRefKey(normalized), resolved, focusSelector:'[data-today-primary-start]' };
   }
   for (const ref of plan.items) {
-    if (ref?.completedAt || ref?.type === 'capability-attempt') continue;
+    if (ref?.completedAt || ref?.type === 'capability-attempt' || !todayRefInFocus(ref)) continue;
     const item = todayItem(ref);
     if (ref?.type === 'custom' || item) return { kind:'action', ref, refKey:todayRefKey(ref), item, focusSelector:'[data-today-primary-action]' };
   }
@@ -257,7 +263,8 @@ function todayRestoreAdjustmentFocus(dialog,context,target){
 }
 
 function renderToday() {
-  const plan = todayPlan();
+  const storedPlan = todayPlan();
+  const plan = globalThis.CompassoFocusPlanModel?.plan(state.data) ? {...storedPlan,items:storedPlan.items.filter(todayRefInFocus)} : storedPlan;
   const renderedPrimary = todayPrimaryState(plan);
   const activeElement = document.activeElement;
   if (
@@ -286,7 +293,7 @@ function renderToday() {
 
   const decisions = todayPendingDecisions();
   document.getElementById('todayDecisions').innerHTML = decisions.length ? decisions.map(item => `<div class="today-decision"><span>${escapeHtml(item.label)}</span><button type="button" data-today-decision="${item.type}">Resolver</button></div>`).join('') : '<div class="today-empty">Nenhuma decisão pendente agora.</div>';
-  document.getElementById('todayProgress').innerHTML = ['reading', 'study', 'goal'].map(domain => { const activeItems = state.data[domain].filter(item => ['active', 'planned'].includes(item.status)); const average = activeItems.length ? Math.round(activeItems.reduce((sum, item) => sum + positiveNumber(item.progress), 0) / activeItems.length) : 0; return `<div><strong>${average}%</strong><span>${escapeHtml(domainLabels[domain])} · ${activeItems.length} ativas</span></div>`; }).join('');
+  document.getElementById('todayProgress').innerHTML = ['reading', 'study', 'goal'].map(domain => { const activeItems = state.data[domain].filter(item => globalThis.CompassoFocusPlanModel?.candidate(state.data,item) ?? ['active', 'planned'].includes(item.status)); const average = activeItems.length ? Math.round(activeItems.reduce((sum, item) => sum + positiveNumber(item.progress), 0) / activeItems.length) : 0; return `<div><strong>${average}%</strong><span>${escapeHtml(domainLabels[domain])} · ${activeItems.length} ativas</span></div>`; }).join('');
 
   const planAddBtn = document.querySelector('#todayRemainingPlan .today-panel-head [data-today-custom]');
   if (planAddBtn) planAddBtn.hidden = plan.items.length === 0;

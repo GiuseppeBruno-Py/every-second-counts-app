@@ -12,6 +12,8 @@
     ['learning-outcome-model.js','CompassoLearningOutcomeModel'],
     ['capability-context-model.js','CompassoCapabilityContextModel'],
     ['behavioral-experiment-model.js','CompassoBehavioralExperimentModel'],
+    ['focus-plan-model.js','CompassoFocusPlanModel'],
+    ['focus-plan-feature.js','/* Compasso · Plano de foco e limite WIP'],
     ['today-feature.js','/* Compasso · Hoje e próximas ações'],
     ['session-timer-model.js','CompassoSessionTimerModel'],
     ['history-evidence-model.js','CompassoHistoryEvidenceModel'],
@@ -69,7 +71,7 @@
     ['design-system-feature.js','/* Compasso · Comportamento acessível do design system']
   ];
   const browserJourneyModules=new Set([
-    'state-foundation.js','feature-runtime.js','app-services.js','design-system-model.js','item-notebook-model.js','active-review-model.js','calm-rituals-model.js','habits-energy-model.js','learning-outcome-model.js','capability-context-model.js','today-feature.js','session-timer-model.js','history-evidence-model.js','session-kind-model.js',
+    'state-foundation.js','feature-runtime.js','app-services.js','design-system-model.js','item-notebook-model.js','active-review-model.js','calm-rituals-model.js','habits-energy-model.js','learning-outcome-model.js','capability-context-model.js','focus-plan-model.js','focus-plan-feature.js','today-feature.js','session-timer-model.js','history-evidence-model.js','session-kind-model.js',
     'contingency-model.js','deep-work-model.js','ritual-model.js','execution-session-model.js','execution-session-feature.js','sessions-feature.js','goal-links-feature.js',
     'contingency-feature.js','deep-work-feature.js','session-companion-feature.js','ritual-feature.js','evidence-feature.js','recall-feature.js','weakness-feature.js','outcomes-feature.js','item-notebook-feature.js','active-review-feature.js','calm-rituals-feature.js','habits-energy-feature.js',
     'weekly-friction-model.js','weekly-review-feature.js','weekly-plan-model.js','weekly-plan-feature.js','analytics-feature.js','history-edit-feature.js','capture-model.js','capture-feature.js','journal-model.js','journal-feature.js','learning-outcome-feature.js','behavioral-experiment-model.js','behavioral-experiment-feature.js',
@@ -108,7 +110,7 @@
   ];
   const api = Object.freeze({
     version:1,
-    cacheName:'compasso-pages-v108',
+    cacheName:'compasso-pages-v109',
     cachePrefix,
     isOwnedCacheName,
     composition,
