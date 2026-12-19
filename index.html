@@ -1004,6 +1004,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       normalized.behavioralExperiments = globalThis.CompassoBehavioralExperimentModel
         ? globalThis.CompassoBehavioralExperimentModel.normalizeCollection(normalized.behavioralExperiments)
         : (Array.isArray(normalized.behavioralExperiments) ? normalized.behavioralExperiments : []);
+      globalThis.CompassoFocusPlanModel?.reconcile(normalized);
       return normalized;
     }
 
@@ -1088,7 +1089,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       document.getElementById('todayLabel').textContent = date;
       document.getElementById('heroHint').textContent = `${active.length} frentes ativas · ${overall}% de avanço médio`;
 
-      const focusItems = (state.data.focus || []).map(title => allItems().find(i => i.title === title)).filter(Boolean).slice(0,3);
+      const focusItems = globalThis.CompassoFocusPlanModel?.plan(state.data) ? active.slice().sort((a,b)=>(a.focusPlanItem?.priority??99)-(b.focusPlanItem?.priority??99)).slice(0,3) : (state.data.focus || []).map(title => allItems().find(i => i.title === title)).filter(Boolean).slice(0,3);
       const fallback = active.slice().sort((a,b) => b.progress-a.progress).slice(0,3);
       const focus = focusItems.length ? focusItems : fallback;
       document.getElementById('focusCard').innerHTML = `
@@ -1117,7 +1118,8 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
     function renderFilters(domain) {
       const statuses = ['all','active','planned','paused','done'];
       document.querySelector(`[data-filters="${domain}"]`).innerHTML = statuses.map(status => {
-        const count = status === 'all' ? state.data[domain].length : state.data[domain].filter(i => i.status === status).length;
+        const items = globalThis.CompassoFocusPlanModel?.visible(state.data,domain,state.focusPlanShowHistory) || state.data[domain];
+        const count = status === 'all' ? items.length : items.filter(i => i.status === status).length;
         return `<button class="filter ${state.filters[domain] === status ? 'active' : ''}" data-domain="${domain}" data-filter="${status}">${statusLabels[status]} · ${count}</button>`;
       }).join('');
       let cognitiveRow = document.querySelector(`[data-cognitive-filters="${domain}"]`);
@@ -1157,7 +1159,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       else value = Math.round(value);
       if (total > 0 && value > total) value = total;
       item[config.currentKey] = value;
-      if (item.status === 'planned' && value > 0) item.status = 'active';
+      if (item.status === 'planned' && value > 0 && (globalThis.CompassoFocusPlanModel?.canActivate(state.data,item).ok ?? true)) item.status = 'active';
       const updated = metricInfo(item, domain);
       if (updated.hasTarget) item.progress = updated.progress;
       item.updatedAt = new Date().toISOString();
@@ -1168,7 +1170,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
     function renderGrid(domain) {
       const query = state.search[domain].toLowerCase().trim();
       const cognitiveFilter = state.cognitiveFilters[domain];
-      const items = state.data[domain].filter(item => (state.filters[domain] === 'all' || item.status === state.filters[domain]) && (domain !== 'reading' || !state.readingFormatFilter || (item.readingFormat || 'physical') === state.readingFormatFilter) && (!cognitiveFilter.workType || item.workType === cognitiveFilter.workType) && (!cognitiveFilter.cognitiveDemand || item.cognitiveDemand === cognitiveFilter.cognitiveDemand) && (!query || `${item.title} ${item.meta} ${item.note} ${item.expectedOutcome}`.toLowerCase().includes(query)));
+      const items = (globalThis.CompassoFocusPlanModel?.visible(state.data,domain,state.focusPlanShowHistory) || state.data[domain]).filter(item => (state.filters[domain] === 'all' || item.status === state.filters[domain]) && (domain !== 'reading' || !state.readingFormatFilter || (item.readingFormat || 'physical') === state.readingFormatFilter) && (!cognitiveFilter.workType || item.workType === cognitiveFilter.workType) && (!cognitiveFilter.cognitiveDemand || item.cognitiveDemand === cognitiveFilter.cognitiveDemand) && (!query || `${item.title} ${item.meta} ${item.note} ${item.expectedOutcome}`.toLowerCase().includes(query)));
       const grid = document.getElementById(`${domain}Grid`);
       if (!items.length) { grid.innerHTML = `<div class="empty-state">${icon('search')}<strong>Nenhum item encontrado</strong>Ajuste o filtro ou adicione um novo item.</div>`; return; }
       const nbModel = globalThis.CompassoItemNotebookModel;
@@ -1659,8 +1661,8 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       const add = event.target.closest('[data-add]'); if (add) openDialog(add.dataset.add);
       const edit = event.target.closest('[data-edit]'); if (edit) { const [d,id] = edit.dataset.edit.split(':'); openDialog(d,id); }
       const noteLink = event.target.closest('[data-note]'); if (noteLink) { const [d,id] = noteLink.dataset.note.split(':'); const note = ensureLinkedNote(d,id); openNote(note.id); }
-      const complete = event.target.closest('[data-complete]'); if (complete) { const [d,id] = complete.dataset.complete.split(':'); const item = state.data[d].find(i => i.id === id); const config = metricConfig(d, d === 'study' ? item.studyUnit : item.readingFormat || 'physical'); item.status='done'; item.progress=100; if (positiveNumber(item[config.totalKey]) > 0) item[config.currentKey] = item[config.totalKey]; saveData('Item concluído'); }
-      const reopen = event.target.closest('[data-reopen]'); if (reopen) { const [d,id] = reopen.dataset.reopen.split(':'); const item = state.data[d].find(i => i.id === id); item.status='active'; saveData('Item reaberto'); }
+      const complete = event.target.closest('[data-complete]'); if (complete) { const [d,id] = complete.dataset.complete.split(':'); const item = state.data[d].find(i => i.id === id); const config = metricConfig(d, d === 'study' ? item.studyUnit : item.readingFormat || 'physical'); item.status='done'; item.updatedAt=new Date().toISOString(); item.progress=100; if (positiveNumber(item[config.totalKey]) > 0) item[config.currentKey] = item[config.totalKey]; saveData('Item concluído'); }
+      const reopen = event.target.closest('[data-reopen]'); if (reopen) { const [d,id] = reopen.dataset.reopen.split(':'); const item = state.data[d].find(i => i.id === id); const check=globalThis.CompassoFocusPlanModel?.canActivate(state.data,item); if(check&&!check.ok)return showToast(check.reason); item.status='active'; item.updatedAt=new Date().toISOString(); saveData('Item reaberto'); }
       const filter = event.target.closest('[data-filter]'); if (filter) { state.filters[filter.dataset.domain] = filter.dataset.filter; renderFilters(filter.dataset.domain); renderGrid(filter.dataset.domain); }
       const folder = event.target.closest('[data-folder]'); if (folder) { const id = folder.dataset.folder; state.selectedFolderId = id; state.collapsedFolders.has(id) ? state.collapsedFolders.delete(id) : state.collapsedFolders.add(id); renderFileTree(); }
       const noteRow = event.target.closest('[data-open-note]'); if (noteRow) openNote(noteRow.dataset.openNote);
@@ -1789,6 +1791,9 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       if (!payload.title) return;
       if (payload.status === 'done') { payload.progress = 100; if (totalValue > 0) payload[config.currentKey] = totalValue; }
       const wasEditing = Boolean(state.editingId);
+      const editingItem = wasEditing ? state.data[domain]?.find(i => i.id === state.editingId.split(':')[1]) : null;
+      if(payload.status==='active' && globalThis.CompassoFocusPlanModel?.plan(state.data)){const check=globalThis.CompassoFocusPlanModel.canActivate(state.data,editingItem);if(!check.ok)return showToast(check.reason)}
+      payload.updatedAt=new Date().toISOString();
       if (state.editingId) { const [oldDomain,id] = state.editingId.split(':'); Object.assign(state.data[oldDomain].find(i => i.id === id), payload); }
       else {
         if (domain === 'reading' && readingFormat === 'manga' && totalValue > 0 && globalThis.CompassoItemNotebookModel) {

@@ -31,7 +31,7 @@ function weeklyPlanCurrent(){
   if(!plan){plan=weeklyPlanModel.normalize({weekStart:key,timezone:weeklyPlanTimezone()});state.data.weeklyPlans.unshift(plan);}
   return Object.assign(plan,weeklyPlanModel.normalize(plan,{weekStart:key,timezone:weeklyPlanTimezone()}));
 }
-function weeklyPlanAllActions(){return ['reading','study','goal'].flatMap(domain=>(state.data[domain]||[]).filter(item=>item&&typeof item==='object'&&['active','planned'].includes(item.status)).map(item=>({item,domain,key:`${domain}:${item.id}`})));}
+function weeklyPlanAllActions(){return ['reading','study','goal'].flatMap(domain=>(state.data[domain]||[]).filter(item=>item&&typeof item==='object'&&(globalThis.CompassoFocusPlanModel?.candidate(state.data,item) ?? ['active','planned'].includes(item.status))).map(item=>({item,domain,key:`${domain}:${item.id}`})));}
 function weeklyPlanSelectedActions(){const refs=new Set(weeklyPlanRuntime.plan.actionRefs);return weeklyPlanAllActions().filter(entry=>refs.has(entry.key));}
 async function weeklyPlanSave(message='Rascunho salvo'){
  const plan=weeklyPlanRuntime.plan,revision=++weeklyPlanRuntime.saveRevision;

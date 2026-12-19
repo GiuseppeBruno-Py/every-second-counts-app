@@ -155,6 +155,7 @@ function sessionPrepareRitual(item,domain,requestedChoice=null) {
 }
 
 function openSessionStartCore(domain, itemId, options = {}, presentation = {}) {
+  if(globalThis.CompassoFocusPlanModel?.plan(state.data)&&['reading','study','goal'].includes(domain)&&!globalThis.CompassoFocusPlanModel.candidate(state.data,state.data[domain]?.find(i=>i.id===itemId)||{}))return showToast('Ative a meta no plano de foco antes de iniciar a sessão.');
   const active = executionActive();
   if(typeof energyResetChoices==='function')energyResetChoices('before');
   if (active) { showToast('Encerre a sessão atual antes de iniciar outra'); return false; }
@@ -250,6 +251,7 @@ async function createSession({failurePresentation='session-dialog',startSmall=fa
     ? state.data.learningOutcomes?.find(candidate => candidate.id === target.itemId)
     : state.data[target.domain]?.find(candidate => candidate.id === target.itemId);
   if (!item) return false;
+  if(globalThis.CompassoFocusPlanModel?.plan(state.data)&&['reading','study','goal'].includes(target.domain)&&!globalThis.CompassoFocusPlanModel.candidate(state.data,item)){showToast('Ative a meta no plano de foco antes de iniciar a sessão.');return false}
   const mode = document.getElementById('sessionMode')?.value || 'quick';
   if (mode === 'deep') {
     const ritualChoice=typeof ritualSelection==='function'?ritualSelection('session'):null;

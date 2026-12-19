@@ -44,7 +44,7 @@
     if (total > 0) {
       item.progress = clamp(Math.round((Math.min(item.currentVolumes, total) / total) * 100));
     }
-    if (item.status === 'planned' && (summary.readCount > 0 || summary.readingCount > 0)) {
+    if (item.status === 'planned' && (summary.readCount > 0 || summary.readingCount > 0) && (globalThis.CompassoFocusPlanModel?.canActivate(state.data,item).ok ?? true)) {
       item.status = 'active';
     }
     item.updatedAt = new Date().toISOString();
@@ -66,7 +66,7 @@
     if (summary.total > 0 && !metric.hasTarget) {
       item.progress = summary.percent;
     }
-    if (item.status === 'planned' && (summary.done > 0 || summary.studyingCount > 0)) {
+    if (item.status === 'planned' && (summary.done > 0 || summary.studyingCount > 0) && (globalThis.CompassoFocusPlanModel?.canActivate(state.data,item).ok ?? true)) {
       item.status = 'active';
     }
     item.updatedAt = new Date().toISOString();
