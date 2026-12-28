@@ -110,7 +110,7 @@
   ];
   const api = Object.freeze({
     version:1,
-    cacheName:'compasso-pages-v109',
+    cacheName:'compasso-pages-v111',
     cachePrefix,
     isOwnedCacheName,
     composition,

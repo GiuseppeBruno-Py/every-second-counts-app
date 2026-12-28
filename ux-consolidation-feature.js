@@ -65,15 +65,13 @@ function uxEnhanceCard(card) {
     menu.innerHTML = '<div class="ux-empty">Nenhuma opção adicional.</div>';
   actions.appendChild(menu);
 }
-function uxEnhance() {
-  ["reading", "study", "goal"].forEach((d) =>
-    document.querySelectorAll(`#${d}Grid .item-card`).forEach(uxEnhanceCard),
-  );
-  uxApplyMode();
+function uxEnhanceGrid(domain) {
+  document.querySelectorAll(`#${domain}Grid .item-card`).forEach(uxEnhanceCard);
 }
 CompassoFeatures.register("ux-consolidation", {
   order: 1000,
-  afterRender: uxEnhance,
+  afterGrid: uxEnhanceGrid,
+  afterRender: uxApplyMode,
 });
 function uxOpenExecution(domain, itemId) {
   const item = state.data[domain]?.find((x) => x.id === itemId);
@@ -147,17 +145,30 @@ CompassoFeatures.action("[data-ux-execute]", ({ target }) => {
   const [d, id] = target.dataset.uxExecute.split(":");
   uxOpenExecution(d, id);
 });
+function uxCloseMenu(menu) {
+  menu.classList.remove("open");
+  const trigger = menu.parentElement.querySelector("[data-ux-more]");
+  trigger?.setAttribute("aria-expanded", "false");
+  return trigger;
+}
 CompassoFeatures.action("[data-ux-more]", ({ target }) => {
   const menu = target.parentElement.querySelector(".ux-menu");
-  document.querySelectorAll(".ux-menu.open").forEach((x) => {
-    if (x !== menu) x.classList.remove("open");
+  document.querySelectorAll(".ux-menu.open").forEach((openMenu) => {
+    if (openMenu !== menu) uxCloseMenu(openMenu);
   });
   menu?.classList.toggle("open");
 });
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".ux-card-actions")) {
-    document.querySelectorAll(".ux-menu.open").forEach((x) => x.classList.remove("open"));
+    document.querySelectorAll(".ux-menu.open").forEach(uxCloseMenu);
   }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const menu = event.target.closest(".ux-menu.open");
+  if (!menu) return;
+  event.preventDefault();
+  uxCloseMenu(menu)?.focus();
 });
 CompassoFeatures.action("[data-ux-run]", ({ target }) =>
   uxRun(target.dataset.uxRun, target),

@@ -10,7 +10,8 @@
   const rows=data=>domains.flatMap(domain=>(Array.isArray(data?.[domain])?data[domain]:[]).map(item=>({domain,item})));
   const plan=data=>data?.focusPlan?.version===1&&data.focusPlan.enabled===true&&Array.isArray(data.focusPlan.lanes)&&data.focusPlan.lanes.every(l=>l&&key(l.id)&&Number.isInteger(l.limit)&&l.limit>0)&&Number.isInteger(data.focusPlan.maxActive)&&data.focusPlan.maxActive>0?data.focusPlan:null;
   const belongs=(data,item)=>!!plan(data)&&item?.focusPlanItem?.planId===plan(data).id&&plan(data).lanes.some(l=>l.id===item.focusPlanItem.lane);
-  const visible=(data,domain,history=false)=>(data[domain]||[]).filter(item=>!plan(data)||history||belongs(data,item));
+  const visible=(data,domain,history=false)=>(data[domain]||[]).filter(item=>domain==='reading'||!plan(data)||history||belongs(data,item));
+  const outsideReading=(data,item,domain)=>!belongs(data,item)&&(domain==='reading'||(domain==null&&data.reading?.includes(item)));
   const candidate=(data,item)=>!plan(data)?['active','planned'].includes(item.status):belongs(data,item)&&item.status==='active';
   function validate(input){
     if(input?.version!==1||!key(input.id)||!clean(input.title)||!Array.isArray(input.lanes)||!input.lanes.length||input.lanes.length>20||!Array.isArray(input.items)||!input.items.length||input.items.length>300)throw Error('Formato de plano de foco inválido.');
@@ -26,8 +27,11 @@
     });
     return {version:1,id:input.id,title:clean(input.title).slice(0,160),lanes,maxActive:input.maxActive,items};
   }
-  function canActivate(data,item){
-    const p=plan(data);if(!p)return {ok:true};
+  function canExecute(data,item,domain){
+    return !plan(data)||outsideReading(data,item,domain)||candidate(data,item);
+  }
+  function canActivate(data,item,domain){
+    const p=plan(data);if(!p||outsideReading(data,item,domain))return {ok:true};
     if(!belongs(data,item))return {ok:false,reason:'Item fora do plano de foco. Reimporte o plano ou desative o modo de foco.'};
     const lane=p.lanes.find(l=>l.id===item.focusPlanItem.lane);
     const other=rows(data).map(r=>r.item).filter(i=>i!==item&&i.status==='active'&&belongs(data,i));
@@ -37,7 +41,7 @@
   }
   function reconcile(data,now=new Date().toISOString()){
     const p=plan(data);if(!p)return 0;
-    const active=rows(data).map(r=>r.item).filter(i=>i.status==='active');
+    const active=rows(data).filter(({domain,item})=>item.status==='active'&&!outsideReading(data,item,domain)).map(r=>r.item);
     const counts=new Map();let used=0,changed=0;
     active.sort((a,b)=>(a.focusPlanItem?.priority??99)-(b.focusPlanItem?.priority??99)||String(a.focusPlanItem?.dueDate||'').localeCompare(String(b.focusPlanItem?.dueDate||''))||String(a.id).localeCompare(String(b.id)));
     for(const item of active){
@@ -68,8 +72,11 @@
         list.push(item);changes.created++;
       }
       assigned.add(item);
-      item.focusPlanItem={planId:spec.id,key:x.key,lane:x.lane,startDate:x.startDate,dueDate:x.dueDate,expiresOn:x.expiresOn,priority:x.priority,note:x.note};
-      if(x.exam&&x.domain==='study')item.examDate=x.dueDate;
+      item.focusPlanItem={planId:spec.id,key:x.key,lane:x.lane,startDate:x.startDate,dueDate:x.dueDate,expiresOn:x.expiresOn,priority:x.priority,note:x.note,targetHours:x.targetHours,exam:x.exam};
+      if(x.domain==='study'){
+        if(x.exam)item.examDate=x.dueDate;
+        if(x.targetHours&&item.studyUnit!=='days'&&!(item.targetHours>0))item.targetHours=x.targetHours;
+      }
       item.updatedAt=now;
     }
     for(const {item} of rows(next))if(item.focusPlanItem?.planId===spec.id&&!assigned.has(item)){delete item.focusPlanItem;item.updatedAt=now}
@@ -79,6 +86,6 @@
     return {data:next,changes};
   }
   const activeCount=data=>rows(data).filter(r=>r.item.status==='active'&&belongs(data,r.item)).length;
-  const api={plan,belongs,visible,candidate,validate,canActivate,reconcile,importPlan,activeCount,rows};
+  const api={plan,belongs,visible,candidate,validate,canActivate,canExecute,reconcile,importPlan,activeCount,rows};
   root.CompassoFocusPlanModel=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
