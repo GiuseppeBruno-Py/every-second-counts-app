@@ -1118,7 +1118,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
     function renderFilters(domain) {
       const statuses = ['all','active','planned','paused','done'];
       document.querySelector(`[data-filters="${domain}"]`).innerHTML = statuses.map(status => {
-        const items = globalThis.CompassoFocusPlanModel?.visible(state.data,domain,state.focusPlanShowHistory) || state.data[domain];
+        const items = globalThis.CompassoFocusPlanModel?.visible(state.data,domain,state.focusPlanShowHistory?.[domain]) || state.data[domain];
         const count = status === 'all' ? items.length : items.filter(i => i.status === status).length;
         return `<button class="filter ${state.filters[domain] === status ? 'active' : ''}" data-domain="${domain}" data-filter="${status}">${statusLabels[status]} · ${count}</button>`;
       }).join('');
@@ -1170,7 +1170,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
     function renderGrid(domain) {
       const query = state.search[domain].toLowerCase().trim();
       const cognitiveFilter = state.cognitiveFilters[domain];
-      const items = (globalThis.CompassoFocusPlanModel?.visible(state.data,domain,state.focusPlanShowHistory) || state.data[domain]).filter(item => (state.filters[domain] === 'all' || item.status === state.filters[domain]) && (domain !== 'reading' || !state.readingFormatFilter || (item.readingFormat || 'physical') === state.readingFormatFilter) && (!cognitiveFilter.workType || item.workType === cognitiveFilter.workType) && (!cognitiveFilter.cognitiveDemand || item.cognitiveDemand === cognitiveFilter.cognitiveDemand) && (!query || `${item.title} ${item.meta} ${item.note} ${item.expectedOutcome}`.toLowerCase().includes(query)));
+      const items = (globalThis.CompassoFocusPlanModel?.visible(state.data,domain,state.focusPlanShowHistory?.[domain]) || state.data[domain]).filter(item => (state.filters[domain] === 'all' || item.status === state.filters[domain]) && (domain !== 'reading' || !state.readingFormatFilter || (item.readingFormat || 'physical') === state.readingFormatFilter) && (!cognitiveFilter.workType || item.workType === cognitiveFilter.workType) && (!cognitiveFilter.cognitiveDemand || item.cognitiveDemand === cognitiveFilter.cognitiveDemand) && (!query || `${item.title} ${item.meta} ${item.note} ${item.expectedOutcome}`.toLowerCase().includes(query)));
       const grid = document.getElementById(`${domain}Grid`);
       if (!items.length) { grid.innerHTML = `<div class="empty-state">${icon('search')}<strong>Nenhum item encontrado</strong>Ajuste o filtro ou adicione um novo item.</div>`; return; }
       const nbModel = globalThis.CompassoItemNotebookModel;
@@ -1792,7 +1792,7 @@ Este é um exemplo público. Seus dados reais ficam somente no armazenamento loc
       if (payload.status === 'done') { payload.progress = 100; if (totalValue > 0) payload[config.currentKey] = totalValue; }
       const wasEditing = Boolean(state.editingId);
       const editingItem = wasEditing ? state.data[domain]?.find(i => i.id === state.editingId.split(':')[1]) : null;
-      if(payload.status==='active' && globalThis.CompassoFocusPlanModel?.plan(state.data)){const check=globalThis.CompassoFocusPlanModel.canActivate(state.data,editingItem);if(!check.ok)return showToast(check.reason)}
+      if(payload.status==='active' && globalThis.CompassoFocusPlanModel?.plan(state.data)){const check=globalThis.CompassoFocusPlanModel.canActivate(state.data,editingItem,domain);if(!check.ok)return showToast(check.reason)}
       payload.updatedAt=new Date().toISOString();
       if (state.editingId) { const [oldDomain,id] = state.editingId.split(':'); Object.assign(state.data[oldDomain].find(i => i.id === id), payload); }
       else {
